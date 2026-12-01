@@ -145,7 +145,7 @@ footer{padding-top:20px;overflow:hidden}
     <div class="stage">
       <h1 class="wm wide a" aria-label="Three Axis Engineering"></h1>
       <div class="wm wide b" aria-hidden="true"></div>
-      <p class="intro">Finding problems and building things that solve them, with <b>mechanical</b>, <b>aero</b> and <b>electrical</b> engineering. By <span class="owner"></span>.</p>
+      <p class="intro">Putting my engineering degree into practice: real projects across <b>mechanical</b>, <b>aero</b> and <b>electrical</b> engineering, built, measured and documented by <span class="owner"></span>.</p>
       <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll"></canvas>
       <div class="tag" id="tx"><b style="background:var(--rose)">X</b>Mechanical</div>
       <div class="tag" id="ty"><b style="background:var(--blue)">Y</b>Aero</div>
@@ -159,7 +159,7 @@ footer{padding-top:20px;overflow:hidden}
 
   <section class="manifest pad" id="about">
     <div class="label mono rv"><span>About</span><span>Nottingham, UK</span></div>
-    <p id="mf">I'm <span class="owner"></span>, a second-year Electrical and Electronic Engineering student at the University of Nottingham. I like <em>solving problems</em>, and engineering is how I do it. Whatever the sector and whatever the answer turns out to be, a circuit, a mechanism or something that flies, I design it, build it, test it and show the working.</p>
+    <p id="mf">I'm <span class="owner"></span>, a second-year Electrical and Electronic Engineering student at the University of Nottingham. Three Axis is where I take the concepts I learn in lectures and <em>put them into practice</em>: design it, build it, measure how it really behaves, and compare that with the theory. I enjoy solving problems, and I'm interested in engineering across every sector, from circuits and power electronics to mechanisms and aerodynamics.</p>
   </section>
 
   <section class="axes pad">
@@ -171,7 +171,7 @@ footer{padding-top:20px;overflow:hidden}
 
   <section class="log pad" id="log">
     <div class="loghead rv"><h2 class="wide">Workshop<br>log</h2><div class="count" id="count">000</div></div>
-    <div class="scroll rv"><table><thead><tr><th>No.</th><th>Project</th><th>Axis</th><th>Status</th><th>Date</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="scroll rv"><table><thead><tr><th>No.</th><th>Project</th><th>Axis</th><th>Applies</th><th>Status</th><th>Date</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 
   <section class="suggest pad" id="suggest">
@@ -209,7 +209,7 @@ footer{padding-top:20px;overflow:hidden}
     </div>
     <a class="yt rv js-yt" href="#">
       <h4 class="wide">Watch<br>the builds</h4>
-      <div class="row"><p>Every project start to finish, including the parts that didn't work first time.</p><span class="play"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3l13 8-13 8z" fill="#fff"/></svg></span></div>
+      <div class="row"><p>Each project from first calculation to final test, including what didn't work and why.</p><span class="play"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3l13 8-13 8z" fill="#fff"/></svg></span></div>
     </a>
   </section>
 </main>
@@ -217,7 +217,7 @@ footer{padding-top:20px;overflow:hidden}
 <footer class="pad">
   <div class="fl mono"><span>© <span id="yr"></span> <span class="brand"></span></span><span id="flinks"></span></div>
   <div class="big wide" id="big" aria-hidden="true"></div>
-  <div class="note mono">Preview: the suggestion form isn't connected yet.</div>
+  <div class="note mono"></div>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -241,6 +241,7 @@ footer{padding-top:20px;overflow:hidden}
   $('#today').textContent = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
   const fl = [];
   if (S.youtube) fl.push(`<a href="${esc(S.youtube)}">YouTube</a>`);
+  if (S.linkedin) fl.push(`<a href="${esc(S.linkedin)}">LinkedIn</a>`);
   if (S.github) fl.push(`<a href="${esc(S.github)}">GitHub</a>`);
   if (S.email) fl.push(`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`);
   $('#flinks').innerHTML = fl.join('');
@@ -259,7 +260,7 @@ footer{padding-top:20px;overflow:hidden}
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
 
   // marquee: speeds up with scroll velocity
-  $('#mq').innerHTML = ['Design', 'Build', 'Test', 'Film'].map(w => `<span class="wide">${w}</span>`).join('').repeat(4);
+  $('#mq').innerHTML = ['Design', 'Build', 'Test', 'Document'].map(w => `<span class="wide">${w}</span>`).join('').repeat(4);
   let mqAnim = null;
   if (!RM && $('#mq').animate) mqAnim = $('#mq').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: 26000, iterations: Infinity });
 
@@ -278,8 +279,8 @@ footer{padding-top:20px;overflow:hidden}
   $('#rows').innerHTML = P.length ? P.map((p, i) => {
     const a = AX[p.axis] || ['?', 'var(--slate)'];
     const t = p.link && /^https?:|^[\w-]+\.html$/.test(p.link) ? `<a href="${esc(p.link)}">${esc(p.title)}</a>` : esc(p.title);
-    return `<tr><td class="n">${String(P.length - i).padStart(3, '0')}</td><td class="t">${t}</td><td style="white-space:nowrap"><span class="dot" style="background:${a[1]}"></span>${a[0]} ${esc(p.axis)}</td><td>${esc(p.status)}</td><td style="white-space:nowrap">${esc(p.date)}</td></tr>`;
-  }).join('') : `<tr class="empty"><td class="n">001</td><td class="t" colspan="4">Nothing logged yet. The first build goes here.</td></tr>`;
+    return `<tr><td class="n">${String(P.length - i).padStart(3, '0')}</td><td class="t">${t}</td><td style="white-space:nowrap"><span class="dot" style="background:${a[1]}"></span>${a[0]} ${esc(p.axis)}</td><td>${esc(p.module || '')}</td><td>${esc(p.status)}</td><td style="white-space:nowrap">${esc(p.date)}</td></tr>`;
+  }).join('') : `<tr class="empty"><td class="n">001</td><td class="t" colspan="5">Nothing logged yet. The first build goes here.</td></tr>`;
 
   // suggestion form (Formspree)
   const form = $('#sform'), msg = $('#f-msg'), btn = $('#f-btn');
