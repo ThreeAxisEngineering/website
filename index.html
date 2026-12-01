@@ -33,10 +33,30 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 nav a{text-decoration:none;font-size:15px;font-weight:500;padding:7px 12px;border-radius:999px;position:relative;overflow:hidden}
 nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
-nav a:hover::after{transform:scaleX(1);transform-origin:left}
+@media(hover:hover){nav a:hover::after{transform:scaleX(1);transform-origin:left}}
 nav a.cta{background:var(--ink);color:var(--bg)}
 nav a.cta::after{display:none}
-@media(max-width:560px){nav a:not(.cta){display:none}}
+nav .links{display:contents}
+nav .ytm{display:none}
+.logo,nav a{white-space:nowrap}
+section[id]{scroll-margin-top:24px}
+.menu{display:none;align-items:center;gap:8px;font:500 15px "Instrument Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.menu i,.menu i::before{display:block;width:14px;height:1.5px;background:currentColor;transition:transform .4s var(--ease)}
+.menu i{position:relative;transform:translateY(-2.5px)}.menu i::before{content:"";position:absolute;top:5px}
+header.open .menu i{transform:rotate(45deg)}header.open .menu i::before{transform:translateY(-5px) rotate(-90deg)}
+a,button,label{-webkit-tap-highlight-color:transparent}
+@media(max-width:560px){
+  nav{flex-wrap:nowrap;gap:8px}
+  .menu{display:inline-flex}
+  nav>.cta{display:none}
+  nav .links .ytm{display:block}
+  nav .links{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:0;z-index:-1;padding:calc(76px + env(safe-area-inset-top,0px)) var(--gutr) 18px var(--gut);background:var(--bg);border-bottom:1.5px solid var(--ink);transform:translateY(-100%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
+  header.open .links{transform:none;visibility:visible;transition:transform .5s var(--ease)}
+  nav .links a{font:700 34px/1 var(--wide);font-stretch:115%;letter-spacing:-.02em;text-transform:uppercase;padding:14px 0;border-radius:0;border-top:1px solid var(--line)}
+  nav .links a::after{display:none}
+  .logo{font-size:15px}
+}
+@media(max-width:380px){.menu{font-size:0;gap:0;padding:0;width:40px;height:40px;justify-content:center}.logo{font-size:14px;gap:8px}}
 .track{height:320svh;position:relative}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .wm{position:absolute;font-size:clamp(68px,17.5vw,300px);margin:0;white-space:nowrap;will-change:transform}
@@ -65,14 +85,11 @@ nav a.cta::after{display:none}
 .axes{padding-bottom:clamp(64px,9vw,140px)}
 .axis{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:20px;padding-block:clamp(20px,3vw,40px);border-bottom:1px solid var(--line);isolation:isolate}
 .axis::before{content:"";position:absolute;inset:0 calc(-1*var(--gutr)) 0 calc(-1*var(--gut));background:var(--c);transform:scaleY(0);transform-origin:bottom;transition:transform .6s var(--ease);z-index:-1}
-.axis:hover::before{transform:scaleY(1)}
-.axis:hover{color:#fff}
-.axis:hover p{color:rgba(255,255,255,.88)}
+@media(hover:hover){.axis:hover::before{transform:scaleY(1)}.axis:hover{color:#fff}.axis:hover p{color:rgba(255,255,255,.88)}.axis:hover .k i{background:#fff}.axis:hover h3{transform:translateX(14px)}}
+.axis.on::before{transform:scaleY(1)}.axis.on{color:#fff}.axis.on p{color:rgba(255,255,255,.88)}.axis.on .k i{background:#fff}.axis.on h3{transform:translateX(8px)}
 .axis .k{font:500 15px var(--mono);display:flex;align-items:center;gap:8px}
 .axis .k i{width:10px;height:10px;border-radius:50%;background:var(--c);transition:background .4s}
-.axis:hover .k i{background:#fff}
 .axis h3{margin:0;font-size:clamp(36px,5.8vw,92px);font-stretch:100%;transition:transform .6s var(--ease)}
-.axis:hover h3{transform:translateX(14px)}
 .axis p{margin:0;color:var(--mute);max-width:34ch;justify-self:end;transition:color .4s}
 @media(max-width:720px){.axis{grid-template-columns:minmax(0,1fr);gap:10px}.axis p{justify-self:start}}
 .log{padding-block:clamp(64px,9vw,140px);background:var(--paper)}
@@ -109,10 +126,10 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
 .ax input:focus-visible+span{outline:2px solid var(--steel);outline-offset:2px}
 .send{border:0;border-bottom:1px solid var(--ink);background:var(--ink);color:var(--bg);font:700 clamp(22px,2.4vw,32px)/1 var(--wide);font-stretch:115%;letter-spacing:-.02em;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px;text-align:left;position:relative;overflow:hidden;min-height:120px}
 .send::before{content:"";position:absolute;inset:0;background:var(--steel);transform:translateY(101%);transition:transform .5s var(--ease)}
-.send:hover::before{transform:none}
+.send:active::before{transform:none}
+@media(hover:hover){.send:hover::before{transform:none}.send:hover .arrow{transform:translate(4px,-4px)}}
 .send>*{position:relative}
 .send .arrow{align-self:flex-end;font-size:1.4em;transition:transform .5s var(--ease)}
-.send:hover .arrow{transform:translate(4px,-4px)}
 .status{grid-column:1/-1;padding:12px 14px;font:500 13px var(--mono);color:var(--mute);min-height:44px}
 .status.ok{color:var(--sage)}.status.err{color:var(--rose)}
 .hp{position:absolute;left:-9999px}
@@ -127,22 +144,45 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
 .yt h4{margin:0;font-size:clamp(34px,4.4vw,64px)}
 .yt p{margin:0;color:#b9b5ad;max-width:30ch}
 .yt .play{flex:none;width:64px;height:64px;border-radius:50%;background:var(--rose);display:grid;place-items:center;transition:transform .6s var(--ease)}
-.yt:hover .play{transform:scale(1.15) rotate(90deg)}
+@media(hover:hover){.yt:hover .play{transform:scale(1.15) rotate(90deg)}}.yt:active .play{transform:scale(1.15) rotate(90deg)}
 .yt .row{display:flex;justify-content:space-between;align-items:end;gap:16px}
 footer{padding-top:20px;overflow:hidden}
 .fl{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);border-top:1.5px solid var(--ink);padding-top:14px}
 .fl a{text-decoration:none;margin-left:16px}
-.fl a:hover{color:var(--ink)}
+@media(hover:hover){.fl a:hover{color:var(--ink)}}
 .big{font-size:clamp(50px,15.6vw,280px);white-space:nowrap;margin:clamp(24px,4vw,48px) 0 0;line-height:.8}
 .note{color:var(--mute);padding-block:14px calc(14px + env(safe-area-inset-bottom,0px))}
 .js .rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1.2s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
+@media(max-width:720px){
+  body::after{mix-blend-mode:normal;opacity:.12}
+  .closer{bottom:auto;top:calc(80px + env(safe-area-inset-top,0px));font-size:clamp(28px,8.4vw,44px)}
+  .hud{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .loghead{grid-template-columns:minmax(0,1fr);gap:4px}
+  .loghead h2,.suggest h2{font-size:clamp(30px,11.5vw,64px)}
+  .loghead .count{order:-1;justify-self:end;font-size:clamp(56px,18vw,96px)}
+  .scroll{overflow:visible}
+  table,tbody{display:block}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:6px;padding:18px 0;border-bottom:1px solid var(--line)}
+  tbody td{display:block;padding:0;border:0;font-size:15px}
+  tbody td.n{grid-row:span 5;width:auto;padding-top:4px}
+  tbody td[data-l]::before{content:attr(data-l);display:inline-block;min-width:68px;font:500 12px var(--mono);color:var(--mute)}
+  tr.empty td.n{grid-row:auto}
+  tr.empty td.t{padding-block:0}
+  .ax span{min-width:48px;height:44px}
+  .fl{flex-direction:column;gap:10px}
+  #flinks{display:flex;flex-wrap:wrap;gap:6px 18px}
+  .fl a{margin-left:0;padding-block:4px}
+  .yt{min-height:240px}
+  .manifest p{font-size:clamp(25px,7vw,34px)}
+}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 
 <header class="pad" id="hdr">
   <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g stroke-width="2.6" stroke-linecap="round"><path d="M10 16V4" stroke="#2176AE"/><path d="M10 16h12" stroke="#C1666B"/><path d="M10 16l-6 6" stroke="#659157"/></g><circle cx="10" cy="16" r="2.4" fill="#1F2226"/></svg><span class="brand"></span></a>
-  <nav><a href="#log">Log</a><a href="#suggest">Suggest</a><a href="#about">About</a><a class="cta js-yt" href="#">YouTube ↗</a></nav>
+  <nav><div class="links" id="links"><a href="#log">Log</a><a href="#suggest">Suggest</a><a href="#about">About</a><a class="js-yt ytm" href="#">YouTube ↗</a></div><a class="cta js-yt" href="#">YouTube ↗</a><button class="menu" type="button" aria-expanded="false" aria-controls="links"><i></i>Menu</button></nav>
 </header>
 
 <main id="top">
@@ -236,6 +276,21 @@ footer{padding-top:20px;overflow:hidden}
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wm = S.wordmark || ['Three', 'Axis'];
+  const MOB = matchMedia('(max-width: 720px), (pointer: coarse)').matches, HOVER = matchMedia('(hover: hover)').matches;
+
+  // phone menu
+  const hdrEl = $('#hdr'), mb = $('.menu');
+  const setMenu = o => { hdrEl.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); };
+  mb.addEventListener('click', () => setMenu(!hdrEl.classList.contains('open')));
+  $$('#links a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  addEventListener('scroll', () => { if (hdrEl.classList.contains('open')) setMenu(false); }, { passive: true });
+
+  // touch screens: discipline rows fill as they cross the middle of the screen
+  if (!HOVER) {
+    const ioAx = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { rootMargin: '-42% 0px -42% 0px' });
+    $$('.axis').forEach(el => ioAx.observe(el));
+  }
 
   $$('.brand').forEach(e => e.textContent = S.brand || 'Three Axis Engineering');
   $$('.owner').forEach(e => e.textContent = S.owner || 'Henry');
@@ -261,7 +316,7 @@ footer{padding-top:20px;overflow:hidden}
     fitEl($('#big'), inner, 400);
     if (vw <= 720) $('.intro').style.top = ($('.wm.a').offsetTop + $('.wm.a').offsetHeight + 14) + 'px'; else $('.intro').style.top = '';
   };
-  fitAll(); addEventListener('resize', fitAll);
+  fitAll(); let lastVW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastVW) { lastVW = innerWidth; fitAll(); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
 
   // marquee: speeds up with scroll velocity
@@ -284,7 +339,7 @@ footer{padding-top:20px;overflow:hidden}
   $('#rows').innerHTML = P.length ? P.map((p, i) => {
     const a = AX[p.axis] || ['?', 'var(--slate)'];
     const t = p.link && /^https?:|^[\w-]+\.html$/.test(p.link) ? `<a href="${esc(p.link)}">${esc(p.title)}</a>` : esc(p.title);
-    return `<tr><td class="n">${String(P.length - i).padStart(3, '0')}</td><td class="t">${t}</td><td style="white-space:nowrap"><span class="dot" style="background:${a[1]}"></span>${a[0]} ${esc(p.axis)}</td><td>${esc(p.module || '')}</td><td>${esc(p.status)}</td><td style="white-space:nowrap">${esc(p.date)}</td></tr>`;
+    return `<tr><td class="n">${String(P.length - i).padStart(3, '0')}</td><td class="t">${t}</td><td data-l="Axis" style="white-space:nowrap"><span class="dot" style="background:${a[1]}"></span>${a[0]} ${esc(p.axis)}</td><td data-l="Applies">${esc(p.module || '')}</td><td data-l="Status">${esc(p.status)}</td><td data-l="Date" style="white-space:nowrap">${esc(p.date)}</td></tr>`;
   }).join('') : `<tr class="empty"><td class="n">001</td><td class="t" colspan="5">Nothing logged yet. The first build goes here.</td></tr>`;
 
   // suggestion form (Formspree)
@@ -310,13 +365,13 @@ footer{padding-top:20px;overflow:hidden}
   let three = null;
   if (window.THREE) try {
     const T = THREE;
-    const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+    const renderer = new T.WebGLRenderer({ canvas: cv, antialias: !MOB || devicePixelRatio < 2, alpha: true, powerPreference: MOB ? 'low-power' : 'default' });
     renderer.outputEncoding = T.sRGBEncoding;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = MOB ? T.PCFShadowMap : T.PCFSoftShadowMap;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(26, 1, .1, 100);
     scene.add(new T.HemisphereLight(0xfffaf2, 0xa89e90, .95));
     const sun = new T.DirectionalLight(0xffffff, .85); sun.position.set(5, 9, 7); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); sun.shadow.radius = 6;
+    sun.shadow.mapSize.set(MOB ? 512 : 1024, MOB ? 512 : 1024); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 }); sun.shadow.radius = 6;
     scene.add(sun);
     const rim = new T.DirectionalLight(0xdfe6ff, .35); rim.position.set(-6, 2, -4); scene.add(rim);
     const ground = new T.Mesh(new T.PlaneGeometry(40, 40), new T.ShadowMaterial({ opacity: .09 }));
@@ -371,7 +426,7 @@ footer{padding-top:20px;overflow:hidden}
     anim.push(t => { flapG.rotation.z = -(.5 - .5 * Math.cos(t * 1.1)) * .5; });
     const streaks = []; let sd = 7;
     const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (MOB ? 10 : 16); i++) {
       const m = new T.Mesh(new T.BoxGeometry(.3, .018, .018), glow(0x6FA0D0));
       const above = i % 3 !== 0;
       m.userData = { y0: above ? .16 + rnd() * .2 : -.2 - rnd() * .12, z: (rnd() - .5) * 1.3, ph: rnd(), sp: .5 + rnd() * .25, above };
@@ -427,11 +482,11 @@ footer{padding-top:20px;overflow:hidden}
     });
 
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
+    addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
     let W = 0, H = 0;
     const size = () => {
-      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, W < 700 ? 1.5 : 2)); renderer.setSize(W, H, false);
+      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return; tags.forEach(t => t._w = 0);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); renderer.setSize(W, H, false);
       camera.aspect = W / H; camera.position.set(0, 0, 17 * Math.max(1, (camera.aspect < .8 ? 1.02 : 1.25) / camera.aspect)); camera.updateProjectionMatrix();
     };
     const roGl = new ResizeObserver(size); roGl.observe(cv); size();
@@ -454,7 +509,8 @@ footer{padding-top:20px;overflow:hidden}
       const op = clamp((q - .45) / .25);
       anchors.forEach(([g, o], i) => {
         v.set(g.position.x + o[0], g.position.y + o[1], g.position.z + o[2]).applyMatrix4(asm.matrixWorld).project(camera);
-        tags[i].style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) translate(-10%,-50%)`;
+        const tw = tags[i]._w || (tags[i]._w = tags[i].offsetWidth), tx = Math.min(Math.max((v.x + 1) / 2 * W - tw * .1, 8), W - tw - 8);
+        tags[i].style.transform = `translate(${tx.toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) translateY(-50%)`;
         tags[i].style.opacity = op * (1 - clamp((p - .86) / .12));
       });
     };
@@ -462,12 +518,12 @@ footer{padding-top:20px;overflow:hidden}
   if (!three) cv.hidden = true;
 
   // ---------- frame loop ----------
-  const hud0 = $('.hud'), intro = $('.intro'), hdr = $('#hdr'), bar = $('#hbar'), hudr = $('#hudr'), closer = $('#closer'), wa = $('.wm.a'), wb = $('.wm.b');
+  const stage = $('.stage'), hud0 = $('.hud'), intro = $('.intro'), hdr = $('#hdr'), bar = $('#hbar'), hudr = $('#hudr'), closer = $('#closer'), wa = $('.wm.a'), wb = $('.wm.b');
   let lastY = scrollY, vel = 0;
   const t0 = performance.now();
   const frame = now => {
     const t = (now - t0) / 1000, r = hero.getBoundingClientRect(), hud = hud0;
-    const p = clamp(-r.top / (r.height - innerHeight));
+    const p = clamp(-r.top / (r.height - stage.clientHeight));
     if (r.bottom > 0) {
       if (three) three(p, t);
       bar.style.transform = `scaleX(${p})`;
