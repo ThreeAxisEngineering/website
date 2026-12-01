@@ -3,6 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Three Axis Engineering</title>
+<meta name="description" content="Engineering projects by Henry Benn, Electrical and Electronic Engineering student at the University of Nottingham: mechanical, aero and electrical builds that put coursework into practice.">
+<meta property="og:title" content="Three Axis Engineering | Henry Benn">
+<meta property="og:description" content="Mechanical, aero and electrical engineering projects: designed, built, measured and documented.">
+<meta property="og:url" content="https://threeaxisengineering.com">
+<meta property="og:type" content="website">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -215,7 +220,7 @@ footer{padding-top:20px;overflow:hidden}
 </main>
 
 <footer class="pad">
-  <div class="fl mono"><span>© <span id="yr"></span> <span class="brand"></span></span><span id="flinks"></span></div>
+  <div class="fl mono"><span>© <span id="yr"></span> <span class="brand"></span> · <span class="owner"></span></span><span id="flinks"></span></div>
   <div class="big wide" id="big" aria-hidden="true"></div>
   <div class="note mono"></div>
 </footer>
@@ -344,20 +349,26 @@ footer{padding-top:20px;overflow:hidden}
     asm.add(gearG);
 
     // Y: wing section (NACA 2412)
-    const wingG = new T.Group(), ws = new T.Shape(), ch = 1.5, up = [], lo = [];
-    for (let i = 0; i <= 50; i++) {
-      const x = (1 - Math.cos(i / 50 * Math.PI)) / 2, t = .12, m = .02, p = .4;
+    const wingG = new T.Group(), ch = 1.5, pr = [];
+    for (let i = 0; i <= 60; i++) {
+      const x = (1 - Math.cos(i / 60 * Math.PI)) / 2, t = .12, m = .02, p = .4;
       const yt = 5 * t * (.2969 * Math.sqrt(x) - .126 * x - .3516 * x * x + .2843 * x ** 3 - .1036 * x ** 4);
       const yc = x < p ? m / p / p * (2 * p * x - x * x) : m / (1 - p) ** 2 * (1 - 2 * p + 2 * p * x - x * x);
-      up.push([(x - .5) * ch, (yc + yt) * ch]); lo.push([(x - .5) * ch, (yc - yt) * ch]);
+      pr.push({ x, u: yc + yt, l: yc - yt, c: yc });
     }
-    up.concat(lo.reverse()).forEach(([x, y], i) => i ? ws.lineTo(x, y) : ws.moveTo(x, y));
-    const wg = new T.ExtrudeGeometry(ws, { depth: 1.5, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }); wg.center();
-    wingG.add(mesh(wg, M(0x4F7DA8)));
+    const yOff = -(Math.max(...pr.map(q => q.u)) + Math.min(...pr.map(q => q.l))) / 2 * ch;
+    const X = x => (x - .5) * ch, Yv = y => y * ch + yOff;
+    const section = (a, b) => {
+      const pts = pr.filter(q => q.x >= a && q.x <= b), sh = new T.Shape();
+      pts.map(q => [X(q.x), Yv(q.u)]).concat(pts.slice().reverse().map(q => [X(q.x), Yv(q.l)])).forEach(([x, y], k) => k ? sh.lineTo(x, y) : sh.moveTo(x, y));
+      return new T.ExtrudeGeometry(sh, { depth: 1.5, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }).translate(0, 0, -.75);
+    };
+    wingG.add(mesh(section(0, .72), M(0x4F7DA8)));
+    const hx = pr.find(q => q.x >= .745), hingeX = X(hx.x), hingeY = Yv(hx.c);
+    const flapG = new T.Group(); flapG.position.set(hingeX, hingeY, 0);
+    const flap = mesh(section(.745, 1).translate(-hingeX, -hingeY, 0), M(0x3F6D98)); flapG.add(flap); wingG.add(flapG);
     const strut = mesh(new T.CylinderGeometry(.07, .07, .2, 20), M(0xEEE8DE)); strut.position.y = -.17; wingG.add(strut);
-    const flapG = new T.Group(); flapG.position.set(.73, -.075, .32);
-    const flap = mesh(new T.BoxGeometry(.3, .022, .7), M(0x3F6D98)); flap.position.x = .15; flapG.add(flap); wingG.add(flapG);
-    anim.push(t => { flapG.rotation.z = -Math.sin(t * 1.6) * .32; });
+    anim.push(t => { flapG.rotation.z = -(.5 - .5 * Math.cos(t * 1.1)) * .5; });
     const streaks = []; let sd = 7;
     const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < 16; i++) {
@@ -379,18 +390,17 @@ footer{padding-top:20px;overflow:hidden}
     const pcbG = new T.Group();
     pcbG.add(mesh(new T.BoxGeometry(1.9, 1.4, .07), M(0x7AA36C)));
     const add = (g, col, x, y, z) => { const o = mesh(g, M(col)); o.position.set(x, y, z); pcbG.add(o); return o; };
-    add(new T.BoxGeometry(.5, .5, .09), 0x2B2E33, -.2, .1, .08);
+    add(new T.BoxGeometry(.5, .5, .09), 0x2B2E33, -.47, .17, .08);
     add(new T.BoxGeometry(.32, .18, .07), 0x2B2E33, .55, .38, .07);
     add(new T.BoxGeometry(.32, .18, .07), 0x2B2E33, .55, .08, .07);
-    [[.55, -.35], [.25, -.4], [-.65, -.42]].forEach(([x, y]) => add(new T.CylinderGeometry(.09, .09, .3, 20).rotateX(Math.PI / 2), 0xE9E3D8, x, y, .19));
+    [[.63, -.42], [.37, -.45]].forEach(([x, y]) => add(new T.CylinderGeometry(.09, .09, .3, 20).rotateX(Math.PI / 2), 0xE9E3D8, x, y, .19));
     for (let i = 0; i < 8; i++) add(new T.BoxGeometry(.05, .05, .2), 0xC9C2B5, -.75 + i * .12, .55, .13);
-    [[-.2, -.25, .7, .03], [.18, .24, .03, .5], [.3, -.1, .5, .03]].forEach(([x, y, w, h]) => add(new T.BoxGeometry(w, h, .01), 0xA7C79A, x, y, .04));
     pcbG.children.forEach(c => { c.position.multiplyScalar(.6); c.scale.set(.6, .6, 1); });
     // live bits: blinking LED + current pulses on the board, flap + airflow on the wing
-    const led = new T.Mesh(new T.SphereGeometry(.045, 16, 12), glow(0xff6b5e)); led.position.set(-.42, .3, .06); pcbG.add(led);
-    const ledRing = mesh(new T.CylinderGeometry(.06, .06, .03, 20).rotateX(Math.PI / 2), M(0xE9E3D8)); ledRing.position.set(-.42, .3, .045); pcbG.add(ledRing);
+    const led = new T.Mesh(new T.SphereGeometry(.045, 16, 12), glow(0xff6b5e)); led.position.set(-.42, -.2, .06); pcbG.add(led);
+    const ledRing = mesh(new T.CylinderGeometry(.06, .06, .03, 20).rotateX(Math.PI / 2), M(0xE9E3D8)); ledRing.position.set(-.42, -.2, .045); pcbG.add(ledRing);
     anim.push(t => { const on = Math.sin(t * 6) > 0; led.material.color.setHex(on ? 0xff6b5e : 0x6b3431); });
-    const path = [[-.48, -.2], [.05, -.2], [.05, .12], [.36, .12], [.36, .32]];
+    const path = [[-.34, -.2], [.06, -.2], [.06, .12], [.24, .12], [.24, .23]];
     const segs = []; let plen = 0;
     for (let i = 1; i < path.length; i++) {
       const [x0, y0] = path[i - 1], [x1, y1] = path[i], l = Math.hypot(x1 - x0, y1 - y0);
