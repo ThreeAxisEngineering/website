@@ -2,7 +2,7 @@
 window.SITE = {
   brand: "Three Axis Engineering",                   // full brand name
   wordmark: ["Three", "Axis"],                       // the two giant words in the hero and footer
-  owner: "Henry Benn",                               // your full name
+  owner: "Henry Benn",                               // founder, shown in the footer
   youtube: "https://www.youtube.com/@ThreeAxisEngineering",  // your channel URL
   email: "threeaxisengineering@gmail.com",            // shown in the footer, "" to hide
   github: "https://github.com/ThreeAxisEngineering",  // "" to hide
