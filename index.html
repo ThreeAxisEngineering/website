@@ -32,7 +32,7 @@ nav a:hover::after{transform:scaleX(1);transform-origin:left}
 nav a.cta{background:var(--ink);color:var(--bg)}
 nav a.cta::after{display:none}
 @media(max-width:560px){nav a:not(.cta){display:none}}
-.track{height:260svh;position:relative}
+.track{height:320svh;position:relative}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .wm{position:absolute;font-size:clamp(68px,17.5vw,300px);margin:0;white-space:nowrap;will-change:transform}
 .wm.a{top:calc(70px + env(safe-area-inset-top,0px));left:var(--gut)}
@@ -45,7 +45,7 @@ nav a.cta::after{display:none}
 .hud .bar i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
 .tag{position:absolute;z-index:4;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:8px;white-space:nowrap;opacity:0;font:500 13px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 6px}
 .tag b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-weight:500}
-.closer{position:absolute;z-index:3;left:var(--gut);bottom:56px;opacity:0;pointer-events:none;font:600 clamp(20px,2.4vw,30px)/1.2 var(--wide);font-stretch:110%;letter-spacing:-.02em;white-space:nowrap}
+.closer{position:absolute;z-index:3;left:var(--gut);bottom:56px;opacity:0;pointer-events:none;font:700 clamp(28px,4vw,60px)/1.02 var(--wide);font-stretch:115%;letter-spacing:-.03em;text-transform:uppercase;max-width:12ch}
 @media(max-width:720px){.intro{left:var(--gut);right:auto;width:auto;max-width:30ch;top:calc(78px + env(safe-area-inset-top,0px) + clamp(68px,17.5vw,300px)*.9)}.hud .bar{display:none}.track{height:220svh}}
 .marq{background:var(--steel);color:var(--bg);overflow:hidden;padding-block:clamp(18px,2.6vw,30px)}
 .marq .row{display:flex;width:max-content}
@@ -145,7 +145,7 @@ footer{padding-top:20px;overflow:hidden}
     <div class="stage">
       <h1 class="wm wide a" aria-label="Three Axis Engineering"></h1>
       <div class="wm wide b" aria-hidden="true"></div>
-      <p class="intro">Engineering projects across <b>mechanical</b>, <b>aero</b> and <b>electrical</b>. Designed, built, tested and filmed by <span class="owner"></span>.</p>
+      <p class="intro">Finding problems and building things that solve them, with <b>mechanical</b>, <b>aero</b> and <b>electrical</b> engineering. By <span class="owner"></span>.</p>
       <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll"></canvas>
       <div class="tag" id="tx"><b style="background:var(--rose)">X</b>Mechanical</div>
       <div class="tag" id="ty"><b style="background:var(--blue)">Y</b>Aero</div>
@@ -159,7 +159,7 @@ footer{padding-top:20px;overflow:hidden}
 
   <section class="manifest pad" id="about">
     <div class="label mono rv"><span>About</span><span>Nottingham, UK</span></div>
-    <p id="mf">I'm <span class="owner"></span>, a second-year Electrical and Electronic Engineering student at the University of Nottingham. I'm not here for one field. I'm here for <em>engineering</em>: circuits, mechanisms and things that fly, each one designed, built, measured and filmed from a home workshop.</p>
+    <p id="mf">I'm <span class="owner"></span>, a second-year Electrical and Electronic Engineering student at the University of Nottingham. I like <em>solving problems</em>, and engineering is how I do it. Whatever the sector and whatever the answer turns out to be, a circuit, a mechanism or something that flies, I design it, build it, test it and show the working.</p>
   </section>
 
   <section class="axes pad">
@@ -326,22 +326,24 @@ footer{padding-top:20px;overflow:hidden}
     const root = new T.Group(), asm = new T.Group(); root.add(asm); scene.add(root);
     asm.add(mesh(rbox(1.15, 1.15, 1.25, .16), M(0xEEE8DE)));
 
+    const anim = [];
+    const glow = c => new T.MeshBasicMaterial({ color: c, transparent: true });
     // X: gear
-    const gearG = new T.Group(), gs = new T.Shape(), n = 14, R = 1.0, dd = .17;
+    const gearG = new T.Group(), gs = new T.Shape(), n = 14, R = .62, dd = .12;
     for (let i = 0; i < n; i++) {
       const a = i / n * Math.PI * 2, w = Math.PI / n;
       [[-w * .55, R - dd], [-w * .28, R], [w * .28, R], [w * .55, R - dd], [w * 1.45, R - dd]].forEach(([o, r], j) => { const px = r * Math.cos(a + o), py = r * Math.sin(a + o); i + j === 0 ? gs.moveTo(px, py) : gs.lineTo(px, py); });
     }
-    const hole = new T.Path(); hole.absarc(0, 0, .2, 0, Math.PI * 2, true); gs.holes.push(hole);
-    for (let k = 0; k < 5; k++) { const h = new T.Path(), a = k / 5 * Math.PI * 2; h.absarc(Math.cos(a) * .55, Math.sin(a) * .55, .12, 0, Math.PI * 2, true); gs.holes.push(h); }
+    const hole = new T.Path(); hole.absarc(0, 0, .13, 0, Math.PI * 2, true); gs.holes.push(hole);
+    for (let k = 0; k < 5; k++) { const h = new T.Path(), a = k / 5 * Math.PI * 2; h.absarc(Math.cos(a) * .36, Math.sin(a) * .36, .075, 0, Math.PI * 2, true); gs.holes.push(h); }
     const gg = new T.ExtrudeGeometry(gs, { depth: .2, bevelEnabled: true, bevelSize: .025, bevelThickness: .025, bevelSegments: 2, curveSegments: 16 });
     gg.center(); gg.rotateY(Math.PI / 2);
     const gear = mesh(gg, M(0xD1928B)); gearG.add(gear);
-    const shaft = mesh(new T.CylinderGeometry(.11, .11, .55, 24).rotateZ(Math.PI / 2), M(0xEEE8DE)); shaft.position.x = -.2; gearG.add(shaft);
+    const shaft = mesh(new T.CylinderGeometry(.09, .09, .3, 24).rotateZ(Math.PI / 2), M(0xEEE8DE)); shaft.position.x = -.12; gearG.add(shaft);
     asm.add(gearG);
 
     // Y: wing section (NACA 2412)
-    const wingG = new T.Group(), ws = new T.Shape(), ch = 2.3, up = [], lo = [];
+    const wingG = new T.Group(), ws = new T.Shape(), ch = 1.5, up = [], lo = [];
     for (let i = 0; i <= 50; i++) {
       const x = (1 - Math.cos(i / 50 * Math.PI)) / 2, t = .12, m = .02, p = .4;
       const yt = 5 * t * (.2969 * Math.sqrt(x) - .126 * x - .3516 * x * x + .2843 * x ** 3 - .1036 * x ** 4);
@@ -349,9 +351,27 @@ footer{padding-top:20px;overflow:hidden}
       up.push([(x - .5) * ch, (yc + yt) * ch]); lo.push([(x - .5) * ch, (yc - yt) * ch]);
     }
     up.concat(lo.reverse()).forEach(([x, y], i) => i ? ws.lineTo(x, y) : ws.moveTo(x, y));
-    const wg = new T.ExtrudeGeometry(ws, { depth: 2.6, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }); wg.center();
+    const wg = new T.ExtrudeGeometry(ws, { depth: 1.5, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2 }); wg.center();
     wingG.add(mesh(wg, M(0x4F7DA8)));
-    const strut = mesh(new T.CylinderGeometry(.08, .08, .35, 20), M(0xEEE8DE)); strut.position.y = -.25; wingG.add(strut);
+    const strut = mesh(new T.CylinderGeometry(.07, .07, .2, 20), M(0xEEE8DE)); strut.position.y = -.17; wingG.add(strut);
+    const flapG = new T.Group(); flapG.position.set(.73, -.075, .32);
+    const flap = mesh(new T.BoxGeometry(.3, .022, .7), M(0x3F6D98)); flap.position.x = .15; flapG.add(flap); wingG.add(flapG);
+    anim.push(t => { flapG.rotation.z = -Math.sin(t * 1.6) * .32; });
+    const streaks = []; let sd = 7;
+    const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 16; i++) {
+      const m = new T.Mesh(new T.BoxGeometry(.3, .018, .018), glow(0x6FA0D0));
+      const above = i % 3 !== 0;
+      m.userData = { y0: above ? .16 + rnd() * .2 : -.2 - rnd() * .12, z: (rnd() - .5) * 1.3, ph: rnd(), sp: .5 + rnd() * .25, above };
+      wingG.add(m); streaks.push(m);
+    }
+    anim.push(t => streaks.forEach(m => {
+      const d = m.userData, u = (t * d.sp + d.ph) % 1, x = -1.5 + u * 3;
+      const bump = Math.exp(-(((x + .1) / .55) ** 2));
+      m.position.set(x, d.y0 + (d.above ? .09 : -.03) * bump, d.z);
+      m.rotation.z = d.above ? -.16 * (x + .1) / .55 * bump : 0;
+      m.material.opacity = Math.sin(u * Math.PI) * .9;
+    }));
     asm.add(wingG);
 
     // Z: circuit board
@@ -364,6 +384,24 @@ footer{padding-top:20px;overflow:hidden}
     [[.55, -.35], [.25, -.4], [-.65, -.42]].forEach(([x, y]) => add(new T.CylinderGeometry(.09, .09, .3, 20).rotateX(Math.PI / 2), 0xE9E3D8, x, y, .19));
     for (let i = 0; i < 8; i++) add(new T.BoxGeometry(.05, .05, .2), 0xC9C2B5, -.75 + i * .12, .55, .13);
     [[-.2, -.25, .7, .03], [.18, .24, .03, .5], [.3, -.1, .5, .03]].forEach(([x, y, w, h]) => add(new T.BoxGeometry(w, h, .01), 0xA7C79A, x, y, .04));
+    pcbG.children.forEach(c => { c.position.multiplyScalar(.6); c.scale.set(.6, .6, 1); });
+    // live bits: blinking LED + current pulses on the board, flap + airflow on the wing
+    const led = new T.Mesh(new T.SphereGeometry(.045, 16, 12), glow(0xff6b5e)); led.position.set(-.42, .3, .06); pcbG.add(led);
+    const ledRing = mesh(new T.CylinderGeometry(.06, .06, .03, 20).rotateX(Math.PI / 2), M(0xE9E3D8)); ledRing.position.set(-.42, .3, .045); pcbG.add(ledRing);
+    anim.push(t => { const on = Math.sin(t * 6) > 0; led.material.color.setHex(on ? 0xff6b5e : 0x6b3431); });
+    const path = [[-.48, -.2], [.05, -.2], [.05, .12], [.36, .12], [.36, .32]];
+    const segs = []; let plen = 0;
+    for (let i = 1; i < path.length; i++) {
+      const [x0, y0] = path[i - 1], [x1, y1] = path[i], l = Math.hypot(x1 - x0, y1 - y0);
+      const tr = mesh(new T.BoxGeometry(Math.abs(x1 - x0) + .02, Math.abs(y1 - y0) + .02, .006), M(0xB9D6AC));
+      tr.position.set((x0 + x1) / 2, (y0 + y1) / 2, .04); pcbG.add(tr);
+      segs.push([x0, y0, x1, y1, plen, l]); plen += l;
+    }
+    const pulses = [0, 1, 2].map(() => { const m = new T.Mesh(new T.SphereGeometry(.028, 12, 10), glow(0xfff0a8)); pcbG.add(m); return m; });
+    anim.push(t => pulses.forEach((m, k) => {
+      const d = ((t * .45 + k / 3) % 1) * plen, sg = segs.find(g => d <= g[4] + g[5]) || segs[segs.length - 1], u = (d - sg[4]) / sg[5];
+      m.position.set(sg[0] + (sg[2] - sg[0]) * u, sg[1] + (sg[3] - sg[1]) * u, .055);
+    }));
     asm.add(pcbG);
 
     // axis rods
@@ -387,45 +425,50 @@ footer{padding-top:20px;overflow:hidden}
     };
     const roGl = new ResizeObserver(size); roGl.observe(cv); size();
     const v = new T.Vector3();
-    const anchors = [[gearG, [0, 1.25, 0]], [wingG, [.4, .35, 1.3]], [pcbG, [1.05, .8, .1]]];
+    const anchors = [[gearG, [0, .85, 0]], [wingG, [.3, .25, .8]], [pcbG, [.7, .55, .1]]];
+    root.scale.setScalar(1.3);
     three = (p, t) => {
-      const e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2, ex = e * 1.9;
-      gearG.position.x = .78 + ex; wingG.position.y = .92 + ex * .85; pcbG.position.z = .7 + ex;
+      const q = clamp(p / .62), e = q < .5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2, ex = e * 1.6;
+      gearG.position.x = .78 + ex; wingG.position.y = .84 + ex * .85; pcbG.position.z = .68 + ex;
       asm.position.set(-ex * .45, -ex * .42 - .15, -ex * .45);
-      const L = [gearG.position.x + .5, wingG.position.y + .55, pcbG.position.z + .55];
+      const L = [gearG.position.x + .35, wingG.position.y + .4, pcbG.position.z + .4];
       rods.forEach((r, i) => { r.rod.scale.y = L[i]; r.tip.position.y = L[i] + .1; });
       gear.rotation.x = (RM ? 0 : t * .35) + p * 4;
+      anim.forEach(f => f(RM ? .3 : t));
       mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
       root.rotation.x = .42 + mouse.y * .25 + (RM ? 0 : Math.sin(t * .4) * .03);
-      root.rotation.y = -.72 + mouse.x * .5 - p * .5 + (RM ? 0 : Math.sin(t * .27) * .06);
+      root.rotation.y = -.72 + mouse.x * .5 - q * .5 + (RM ? 0 : Math.sin(t * .27) * .06);
       root.position.y = W < 720 ? -.9 : 0;
       renderer.render(scene, camera);
-      const op = clamp((p - .3) / .2);
+      const op = clamp((q - .45) / .25);
       anchors.forEach(([g, o], i) => {
         v.set(g.position.x + o[0], g.position.y + o[1], g.position.z + o[2]).applyMatrix4(asm.matrixWorld).project(camera);
         tags[i].style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) translate(-10%,-50%)`;
-        tags[i].style.opacity = op;
+        tags[i].style.opacity = op * (1 - clamp((p - .86) / .12));
       });
     };
   } catch (err) { three = null; }
   if (!three) cv.hidden = true;
 
   // ---------- frame loop ----------
-  const hdr = $('#hdr'), bar = $('#hbar'), hudr = $('#hudr'), closer = $('#closer'), wa = $('.wm.a'), wb = $('.wm.b');
+  const hud0 = $('.hud'), intro = $('.intro'), hdr = $('#hdr'), bar = $('#hbar'), hudr = $('#hudr'), closer = $('#closer'), wa = $('.wm.a'), wb = $('.wm.b');
   let lastY = scrollY, vel = 0;
   const t0 = performance.now();
   const frame = now => {
-    const t = (now - t0) / 1000, r = hero.getBoundingClientRect();
+    const t = (now - t0) / 1000, r = hero.getBoundingClientRect(), hud = hud0;
     const p = clamp(-r.top / (r.height - innerHeight));
     if (r.bottom > 0) {
       if (three) three(p, t);
       bar.style.transform = `scaleX(${p})`;
-      hudr.textContent = p < .02 ? 'Scroll to explode ↓' : `Exploded ${Math.round(p * 100)}%`;
-      closer.style.opacity = clamp((p - .8) / .15);
-      wa.style.transform = `translateY(${-p * 40}px)`; wb.style.transform = `translateY(${p * 40}px)`;
-      wa.style.opacity = wb.style.opacity = 1 - clamp((p - .7) / .3) * .8;
+      const q = clamp(p / .62), f = clamp((p - .3) / .32), fe = f * f * (3 - 2 * f);
+      hudr.textContent = p < .02 ? 'Scroll to explode ↓' : `Exploded ${Math.round(q * 100)}%`;
+      closer.style.opacity = clamp((p - .6) / .15);
+      hud.style.opacity = 1 - clamp((p - .86) / .12);
+      closer.style.transform = `translateY(${(1 - clamp((p - .6) / .15)) * 24}px)`;
+      wa.style.transform = `translateY(${-fe * 160}px)`; wb.style.transform = `translateY(${fe * 160}px)`;
+      wa.style.opacity = wb.style.opacity = intro.style.opacity = 1 - fe;
     }
-    hdr.classList.toggle('solid', r.bottom < 80);
+    hdr.classList.toggle('solid', r.bottom < innerHeight + 2);
     const dy = scrollY - lastY; lastY = scrollY; vel += (Math.abs(dy) - vel) * .1;
     if (mqAnim) mqAnim.playbackRate = 1 + Math.min(6, vel * .25);
     const mr = mf.getBoundingClientRect();
