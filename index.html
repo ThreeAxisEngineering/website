@@ -2,11 +2,33 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Three Axis Engineering</title>
+<title>Three Axis Engineering | Mechanical, Aero and Electrical Engineering Projects</title>
+<link rel="canonical" href="https://threeaxisengineering.com/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#EFEBE4">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon-180.png">
 <meta name="description" content="Three Axis Engineering builds practical projects across mechanical, aero and electrical engineering: designed, built, tested against the theory and documented in full.">
 <meta property="og:title" content="Three Axis Engineering">
 <meta property="og:description" content="Practical engineering projects that solve real problems: designed, built, tested against the theory and documented in full.">
-<meta property="og:url" content="https://threeaxisengineering.com">
+<meta property="og:url" content="https://threeaxisengineering.com/">
+<meta property="og:site_name" content="Three Axis Engineering">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://threeaxisengineering.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three Axis Engineering logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Three Axis Engineering">
+<meta name="twitter:description" content="Practical engineering projects across mechanical, aero and electrical engineering: designed, built, tested and documented in full.">
+<meta name="twitter:image" content="https://threeaxisengineering.com/assets/og-image.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://threeaxisengineering.com/#org","name":"Three Axis Engineering","url":"https://threeaxisengineering.com/","logo":"https://threeaxisengineering.com/assets/icon-512.png","email":"threeaxisengineering@gmail.com","description":"Practical engineering projects across mechanical, aero and electrical engineering, started by engineering students at the University of Nottingham.","sameAs":["https://www.youtube.com/@ThreeAxisEngineering","https://github.com/ThreeAxisEngineering"],"founder":{"@type":"Person","name":"Henry Benn","sameAs":"https://www.linkedin.com/in/henry-g-benn/"}},
+ {"@type":"WebSite","@id":"https://threeaxisengineering.com/#site","url":"https://threeaxisengineering.com/","name":"Three Axis Engineering","publisher":{"@id":"https://threeaxisengineering.com/#org"},"inLanguage":"en-GB"}
+]}
+</script>
 <meta property="og:type" content="website">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,16 +84,14 @@ a,button,label{-webkit-tap-highlight-color:transparent}
 .wm{position:absolute;font-size:clamp(68px,17.5vw,300px);margin:0;white-space:nowrap;will-change:transform}
 .wm.a{top:calc(70px + env(safe-area-inset-top,0px));left:var(--gut)}
 .wm.b{bottom:clamp(64px,9vh,110px);right:var(--gutr)}
-#gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:pan-y}
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:pan-y;cursor:grab}
+#gl.drag{cursor:grabbing}
 .intro{position:absolute;z-index:3;right:var(--gutr);top:calc(84px + env(safe-area-inset-top,0px));width:min(320px,40vw);font-size:16px;color:var(--mute);margin:0}
 .intro b{color:var(--ink);font-weight:600}
-.hud{position:absolute;z-index:3;left:var(--gut);right:var(--gutr);bottom:20px;display:flex;justify-content:space-between;gap:12px;color:var(--mute)}
-.hud .bar{flex:1;max-width:240px;height:1.5px;background:var(--line);position:relative;align-self:center}
-.hud .bar i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
 .tag{position:absolute;z-index:4;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:8px;white-space:nowrap;opacity:0;font:500 13px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 6px}
 .tag b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-weight:500}
 .closer{position:absolute;z-index:3;left:var(--gut);bottom:56px;opacity:0;pointer-events:none;font:700 clamp(28px,4vw,60px)/1.02 var(--wide);font-stretch:115%;letter-spacing:-.03em;text-transform:uppercase;max-width:12ch}
-@media(max-width:720px){.intro{left:var(--gut);right:auto;width:auto;max-width:30ch;top:calc(78px + env(safe-area-inset-top,0px) + clamp(68px,17.5vw,300px)*.9)}.hud .bar{display:none}.track{height:220svh}}
+@media(max-width:720px){.intro{left:var(--gut);right:auto;width:auto;max-width:30ch;top:calc(78px + env(safe-area-inset-top,0px) + clamp(68px,17.5vw,300px)*.9)}.track{height:220svh}}
 .marq{background:var(--steel);color:var(--bg);overflow:hidden;padding-block:clamp(18px,2.6vw,30px)}
 .marq .row{display:flex;width:max-content}
 .marq span{font-size:clamp(40px,7vw,96px);padding-right:.5em;display:flex;align-items:center;gap:.5em}
@@ -156,8 +176,9 @@ footer{padding-top:20px;overflow:hidden}
 .js .rv.in{opacity:1;transform:none}
 @media(max-width:720px){
   body::after{mix-blend-mode:normal;opacity:.12}
+  .wm.b{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  .intro{font-size:15px}
   .closer{bottom:auto;top:calc(80px + env(safe-area-inset-top,0px));font-size:clamp(28px,8.4vw,44px)}
-  .hud{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .loghead{grid-template-columns:minmax(0,1fr);gap:4px}
   .loghead h2,.suggest h2{font-size:clamp(30px,11.5vw,64px)}
   .loghead .count{order:-1;justify-self:end;font-size:clamp(56px,18vw,96px)}
@@ -188,15 +209,14 @@ footer{padding-top:20px;overflow:hidden}
 <main id="top">
   <section class="track" id="hero">
     <div class="stage">
-      <h1 class="wm wide a" aria-label="Three Axis Engineering"></h1>
-      <div class="wm wide b" aria-hidden="true"></div>
+      <h1 class="wm wide a" aria-label="Three Axis Engineering">Three</h1>
+      <div class="wm wide b" aria-hidden="true">Axis</div>
       <p class="intro">Practical projects across <b>mechanical</b>, <b>aero</b> and <b>electrical</b> engineering: designed, built, tested against the theory and documented in full.</p>
       <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll"></canvas>
       <div class="tag" id="tx"><b style="background:var(--rose)">X</b>Mechanical</div>
       <div class="tag" id="ty"><b style="background:var(--blue)">Y</b>Aero</div>
       <div class="tag" id="tz"><b style="background:var(--sage)">Z</b>Electrical</div>
       <div class="closer" id="closer">Three disciplines. One workshop.</div>
-      <div class="hud mono"><span>Fig. 1  Assembly</span><span class="bar"><i id="hbar"></i></span><span id="hudr">Scroll to explode ↓</span></div>
     </div>
   </section>
 
@@ -483,17 +503,37 @@ footer{padding-top:20px;overflow:hidden}
 
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
+    // drag sideways to spin the model; vertical swipes still scroll the page
+    const spin = { yaw: 0, v: 0, id: null, x: 0 };
+    cv.addEventListener('pointerdown', e => { spin.id = e.pointerId; spin.x = e.clientX; spin.v = 0; cv.classList.add('drag'); });
+    addEventListener('pointermove', e => { if (e.pointerId !== spin.id) return; const dx = e.clientX - spin.x; spin.x = e.clientX; spin.v = dx * .012; spin.yaw += spin.v; }, { passive: true });
+    const endSpin = e => { if (e.pointerId === spin.id) { spin.id = null; cv.classList.remove('drag'); } };
+    addEventListener('pointerup', endSpin); addEventListener('pointercancel', endSpin);
+    let band = [0, 1, 0, 1]; // free space for the model: [top, bottom] with the words in place, then once they've flown off
     let W = 0, H = 0;
     const size = () => {
       W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return; tags.forEach(t => t._w = 0);
       renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); renderer.setSize(W, H, false);
-      camera.aspect = W / H; camera.position.set(0, 0, 17 * Math.max(1, (camera.aspect < .8 ? 1.02 : 1.25) / camera.aspect)); camera.updateProjectionMatrix();
+      camera.aspect = W / H; camera.position.set(0, 0, 17 * Math.max(1, 1.25 / camera.aspect)); camera.updateProjectionMatrix();
+      const ie = $('.intro'), ib = ie.offsetTop + ie.offsetHeight, at = $('.wm.b').offsetTop;
+      const cl = $('.closer');
+      band = [ib + 6, at - 2, cl.offsetTop + cl.offsetHeight + 8, H - 24];
     };
     const roGl = new ResizeObserver(size); roGl.observe(cv); size();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => size()));
     const v = new T.Vector3();
     const anchors = [[gearG, [0, .85, 0]], [wingG, [.3, .25, .8]], [pcbG, [.7, .55, .1]]];
     root.scale.setScalar(1.3);
-    three = (p, t) => {
+    // bounding radius of the assembly, closed and fully exploded
+    const radiusAt = ex => {
+      gearG.position.x = .78 + ex; wingG.position.y = .84 + ex * .85; pcbG.position.z = .68 + ex;
+      asm.position.set(-ex * .45, -ex * .42 - .15, -ex * .45);
+      root.updateMatrixWorld(true);
+      const b = new T.Box3().setFromObject(asm), c = b.getCenter(new T.Vector3());
+      return [b.getSize(new T.Vector3()).length() / 2, c.divideScalar(1.3)];
+    };
+    const [r0, c0] = radiusAt(0), [r1, c1] = radiusAt(1.6);
+    three = (p, t, fe = 0) => {
       const q = clamp(p / .62), e = q < .5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2, ex = e * 1.6;
       gearG.position.x = .78 + ex; wingG.position.y = .84 + ex * .85; pcbG.position.z = .68 + ex;
       asm.position.set(-ex * .45, -ex * .42 - .15, -ex * .45);
@@ -503,8 +543,17 @@ footer{padding-top:20px;overflow:hidden}
       anim.forEach(f => f(RM ? .3 : t));
       mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
       root.rotation.x = .42 + mouse.y * .25 + (RM ? 0 : Math.sin(t * .4) * .03);
-      root.rotation.y = -.72 + mouse.x * .5 - q * .5 + (RM ? 0 : Math.sin(t * .27) * .06);
-      root.position.y = W < 720 ? -.9 : 0;
+      if (spin.id === null) { spin.yaw += spin.v; spin.v *= .94; }
+      root.rotation.y = -.72 + spin.yaw + mouse.x * .5 - q * .5 + (RM ? 0 : Math.sin(t * .27) * .06);
+      if (camera.aspect < .8) {
+        // portrait: size the model to the free band between the intro and AXIS, growing to the whole stage as the words leave
+        const top = band[0] + (band[2] - band[0]) * fe, bot = band[1] + (band[3] - band[1]) * fe;
+        const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
+        const ang = Math.min(vf * (bot - top) / H, hf * .96), rad = (r0 + (r1 - r0) * e) * .82;
+        camera.position.z = rad / Math.sin(ang / 2);
+        root.position.copy(v.copy(c0).lerp(c1, e).multiplyScalar(1.3).applyEuler(root.rotation)).negate();
+        camera.setViewOffset(W, H, 0, H / 2 - (top + bot) / 2, W, H);
+      } else { root.position.set(0, 0, 0); if (camera.view) camera.clearViewOffset(); }
       renderer.render(scene, camera);
       const op = clamp((q - .45) / .25);
       anchors.forEach(([g, o], i) => {
@@ -518,19 +567,16 @@ footer{padding-top:20px;overflow:hidden}
   if (!three) cv.hidden = true;
 
   // ---------- frame loop ----------
-  const stage = $('.stage'), hud0 = $('.hud'), intro = $('.intro'), hdr = $('#hdr'), bar = $('#hbar'), hudr = $('#hudr'), closer = $('#closer'), wa = $('.wm.a'), wb = $('.wm.b');
+  const stage = $('.stage'), intro = $('.intro'), hdr = $('#hdr'), closer = $('#closer'), wa = $('.wm.a'), wb = $('.wm.b');
   let lastY = scrollY, vel = 0;
   const t0 = performance.now();
   const frame = now => {
-    const t = (now - t0) / 1000, r = hero.getBoundingClientRect(), hud = hud0;
+    const t = (now - t0) / 1000, r = hero.getBoundingClientRect();
     const p = clamp(-r.top / (r.height - stage.clientHeight));
     if (r.bottom > 0) {
-      if (three) three(p, t);
-      bar.style.transform = `scaleX(${p})`;
       const q = clamp(p / .62), f = clamp((p - .3) / .32), fe = f * f * (3 - 2 * f);
-      hudr.textContent = p < .02 ? 'Scroll to explode ↓' : `Exploded ${Math.round(q * 100)}%`;
+      if (three) three(p, t, fe);
       closer.style.opacity = clamp((p - .6) / .15);
-      hud.style.opacity = 1 - clamp((p - .86) / .12);
       closer.style.transform = `translateY(${(1 - clamp((p - .6) / .15)) * 24}px)`;
       wa.style.transform = `translateY(${-fe * 160}px)`; wb.style.transform = `translateY(${fe * 160}px)`;
       wa.style.opacity = wb.style.opacity = intro.style.opacity = 1 - fe;
