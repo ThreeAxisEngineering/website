@@ -49,3 +49,17 @@ Avoid add-ons: you don't need their hosting, email, SSL or "protection" bundles,
 4. Recommended: GitHub → your profile picture → **Settings → Pages → Add a domain** to verify `threeaxisengineering.com`. This stops anyone else pointing a GitHub site at your domain.
 
 The old `threeaxisengineering.github.io` address keeps working and redirects to the new domain.
+
+## Getting found on Google
+
+The site already has what search engines need: a descriptive title and description, social share image (`assets/og-image.png`), structured data naming the channel, `robots.txt` and `sitemap.xml`. Google still has to be told the site exists:
+
+1. Go to **search.google.com/search-console** and sign in with `threeaxisengineering@gmail.com`.
+2. **Add property → Domain**, type `threeaxisengineering.com`, **Continue**.
+3. Google shows a TXT record. Because the domain is on Cloudflare, click **Start verification** and let Google add it to Cloudflare automatically (or copy it into Cloudflare → DNS → **Add record**, Type `TXT`, Name `@`). Click **Verify**.
+4. In the left menu open **Sitemaps**, enter `sitemap.xml`, **Submit**.
+5. Open **URL inspection**, paste `https://threeaxisengineering.com/`, then **Request indexing**.
+
+It usually shows up in results within a few days. Searching `site:threeaxisengineering.com` tells you when it's in. Linking the site from the YouTube channel (About → Links), GitHub profile and LinkedIn helps it rank for "Three Axis Engineering". Optional: do the same at **bing.com/webmasters** (it can import straight from Search Console).
+
+When you add new pages later, add each one to `sitemap.xml`.
