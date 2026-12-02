@@ -52,10 +52,10 @@
 .wm .eng{display:block;width:max-content;margin:.16em -.42em 0 auto;font-weight:600;font-stretch:100%;letter-spacing:.42em;line-height:1}
 @media(max-width:720px){.track{height:220svh}}
 /* once the model is fully exploded the title comes back, small and soft, in the empty bottom-left corner */
-.mini{position:absolute;left:var(--gut);bottom:clamp(40px,7vh,84px);z-index:1;color:#A6A39C;opacity:0;pointer-events:none;will-change:transform,opacity}
-.mini .t{display:block;font-size:clamp(30px,3.4vw,56px);line-height:.9;white-space:nowrap}
-.mini .e{display:block;width:max-content;font:600 clamp(10px,.95vw,15px)/1 var(--wide);text-transform:uppercase;margin-top:.7em;white-space:nowrap}
-@media(max-width:560px){.mini{left:50%;--x:-50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center}.mini .t{font-size:clamp(26px,8vw,36px)}.mini .e{font-size:10px}} /* phones: centred under the model */
+.mini{position:absolute;left:50%;top:52%;z-index:1;color:#DCD6CC;opacity:0;pointer-events:none;text-align:center;will-change:transform,opacity;--x:-50%}
+.mini .t{display:block;font-size:min(11vw,24vh);line-height:.86;white-space:nowrap}
+.mini .e{display:block;width:max-content;font:600 min(2.4vw,5vh)/1 var(--wide);text-transform:uppercase;margin-top:.45em;white-space:nowrap}
+@media(max-width:720px){.mini .t{font-size:16vw;line-height:.9}.mini .t span{display:block}.mini .e{font-size:3.6vw}} /* after the build: the title returns huge and faded, behind the model */
 .manifest{padding-block:clamp(72px,12vw,180px)}
 .manifest #mf{font:500 clamp(26px,3vw,46px)/1.14 var(--wide);font-stretch:100%;letter-spacing:-.025em;margin:0;max-width:20em}
 .duo{display:grid;gap:clamp(40px,6vw,96px)}
@@ -179,7 +179,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     <div class="stage">
       <h1 class="wm wide a" aria-label="Three Axis Engineering">Three</h1>
       <div class="wm wide b" aria-hidden="true"><span class="ax">Axis</span><span class="eng">Engineering</span></div>
-      <div class="mini" aria-hidden="true"><span class="t wide">Three Axis</span><span class="e">Engineering</span></div>
+      <div class="mini" aria-hidden="true"><span class="t wide"><span>Three</span> <span>Axis</span></span><span class="e">Engineering</span></div>
       <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll. As they separate, three small working machines spell Aero, Mech and EEE: a rocket, jet, satellite and drone; a motor driving gears, belts, chains, cranks and wheels; and three circuits lighting LEDs and driving a servo."></canvas>
     </div>
   </section>
@@ -925,12 +925,14 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       const flame = new T.Group(); flame.position.y = -.045; rocket.add(flame); // base sits in the nozzle, so it stretches downwards only
       [[.05, .22, 0xF2836B, .85], [.035, .16, 0xFFB27A, .95], [.02, .1, 0xFFE9B0, 1]].forEach(([rd, h, c, o]) => { const m = new T.Mesh(cone(rd, h, 12).rotateX(PI).translate(0, -h / 2 + .005, 0), glowM(c)); m.material.opacity = o; flame.add(m); });
       yr.tip.visible = false; yr.rod.parent.add(rocket);
-      // MECH: a little car drives out along the X axis, wheels on the rod like a rail
-      const car = new T.Group(), wheels = [];
-      car.add(new T.Mesh(merge([P(box(.44, .09, .22), C.r2, 0, .02), P(box(.22, .08, .19), C.wh, -.03, .1), P(box(.23, .05, .2), C.dk, -.03, .1), P(box(.03, .04, .2), C.cr, .22, .02),
-        P(box(.02, .03, .05), C.gd, .225, .03, .07), P(box(.02, .03, .05), C.gd, .225, .03, -.07), P(box(.02, .03, .2), C.dk, -.225, .01)]), VC));
-      [[.14, .12], [.14, -.12], [-.14, .12], [-.14, -.12]].forEach(([x, z]) => { const w = new T.Mesh(merge([P(cyl(.06, .045, 16), C.dk, 0, 0, 0, HP), P(cyl(.03, .05, 10), C.sl, 0, 0, 0, HP)]), VC); w.position.set(x, -.04, z); car.add(w); wheels.push(w); });
-      rods[0].tip.visible = false; asm.add(car);
+      // MECH: an inline-three engine leads the X axis; the rod is its crankshaft, so the flywheel and pistons run with the line
+      const eng = new T.Group(), pist = [], X3 = [-.1, 0, .1];
+      eng.add(new T.Mesh(merge([P(box(.34, .16, .2), C.st, 0, .1), P(box(.3, .05, .16), C.dk, 0, -.005), P(box(.36, .05, .21), C.r2, 0, .2), P(box(.32, .025, .14), C.dk, 0, .235),
+        ...X3.map(x => P(cyl(.018, .06, 8), C.cu, x, .14, .12, HP)), P(box(.3, .025, .025), C.cu, 0, .14, .155), P(cyl(.018, .12, 8), C.cu, .2, .1, .155, 0, 0, HP),
+        P(cyl(.05, .04, 16), C.cr, .19, 0, 0, 0, 0, HP), P(cyl(.025, .5, 10), C.sl, 0, 0, 0, 0, 0, HP)]), VC));
+      const fly = new T.Mesh(merge([P(cyl(.12, .035, 28), C.dk, 0, 0, 0, 0, 0, HP), P(cyl(.07, .04, 20), C.r3, 0, 0, 0, 0, 0, HP), P(box(.04, .2, .03), C.sl, -.005, 0, 0)]), VC); fly.position.x = -.22; eng.add(fly);
+      X3.forEach(x => { const m = new T.Mesh(merge([P(cyl(.03, .05, 12), C.sl), P(cyl(.006, .06, 6), C.dk, 0, .05)]), VC); m.position.set(x, .25, 0); eng.add(m); pist.push(m); });
+      rods[0].tip.visible = false; asm.add(eng);
       // EEE: a battery leads the Z axis, about the size of the rocket and the car, and sends charge packets back down the wire to the board
       const batt = new T.Group();
       batt.add(new T.Mesh(merge([P(cyl(.095, .3, 24), C.sg, 0, 0, .02, HP), P(cyl(.097, .1, 24), C.dk, 0, 0, -.16, HP), P(cyl(.09, .02, 24), C.sl, 0, 0, -.22, HP),
@@ -939,8 +941,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       const cells = [0, 1, 2].map(i => { const m = new T.Mesh(box(.05, .012, .05), glowM(0xB9D6AC)); m.position.set(0, .1, -.04 + i * .07); batt.add(m); return m; }); // charge level
       rods[2].tip.visible = false; asm.add(batt);
       const zp = [0, 1, 2, 3].map(() => { const m = new T.Mesh(sph(.032, 12), glowM(0xF2C98B)); m.scale.z = 1.9; asm.add(m); return m; });
-      let lastX = 0;
-
+      
       const cl = new T.Vector3(), cw = new T.Vector3(), bx = new T.Vector3(), by = new T.Vector3(), bz = new T.Vector3(), mx = new T.Matrix4(), bb = new T.Box3();
       const scr = v3 => { const v = v3.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
       let clk = 0, lastT = null, lastL = 0;
@@ -956,7 +957,9 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
         const Ly = yr.rod.scale.y; rocket.position.y = Ly + .02;
         flame.visible = !RM; flame.scale.y = (Ly > lastL + 1e-4 ? 1.5 : .7) * (1 + .2 * Math.sin(t * 40)); lastL = Ly;
         const Lx = rods[0].rod.scale.y, Lz = rods[2].rod.scale.y;
-        car.position.set(Lx + .12, .1, 0); wheels.forEach(w => { w.rotation.z = -Lx / .06; }); lastX = Lx;
+        // the engine runs while the axis grows and idles once everything is built
+        const ca = (RM ? 0 : t * 9) + Lx * 25; eng.position.set(Lx + .14, 0, 0); fly.rotation.x = ca;
+        pist.forEach((m, i) => { m.position.y = .25 + .025 * Math.sin(ca + i * TAU / 3); });
         batt.position.set(0, 0, Lz + .2);
         cells.forEach((m, i) => { m.material.opacity = run ? (((clk * 1.2) % 3) > i ? 1 : .25) : .25; });
         // packets leave the battery and run back down the wire, through the board, towards the origin
@@ -1012,15 +1015,16 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       downAt = null;
     });
     addEventListener('pointerup', endSpin); addEventListener('pointercancel', endSpin);
-    let band = [0, 1, 0, 1]; // free space for the model: [top, bottom] with the words in place, then once they've flown off
+    let band = [0, 1, 0, 1], zoneL = [0, 1, 0, 1]; // free space for the model: [top, bottom] with the words in place, then once they've flown off
     let W = 0, H = 0;
     const size = () => {
       W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
       renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 2.5 : 2)); renderer.setSize(W, H, false);
       camera.aspect = W / H; camera.position.set(0, 0, 17 * Math.max(1, 1.25 / camera.aspect)); camera.updateProjectionMatrix();
       const ie = $('.wm.a'), ib = ie.offsetTop + ie.offsetHeight + 8, at = $('.wm.b').offsetTop;
-      const mb = $('.mini'), mt0 = W <= 560 && mb ? mb.offsetTop - 14 : H - 24;
-      band = [ib + 6, at - 2, 76, mt0]; // once the title leaves, the model can use the stage down to the small title (phones)
+      band = [ib + 6, at - 2, 76, H - 24];
+      // landscape: THREE sits top-left and AXIS bottom-right, so the model starts in the free space below THREE and left of AXIS
+      const bl = $('.wm.b').offsetLeft; zoneL = [24, Math.max(W * .45, bl - 16), ib + 6, H - 20]; // once the title leaves, the model can use the stage down to the small title (phones)
     };
     const roGl = new ResizeObserver(size); roGl.observe(cv); size();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => size()));
@@ -1045,8 +1049,10 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       root.rotation.y = -.78 + spin.yaw + mouse.x * .3 + (RM ? 0 : Math.sin(t * .27) * .06);
       {
         // size the model to the free band (portrait: between THREE and AXIS), growing to the whole stage as the title leaves
-        const port = camera.aspect < .8, top = port ? band[0] + (band[2] - band[0]) * fe : 70, bot = port ? band[1] + (band[3] - band[1]) * fe : H - 20;
-        const vf = camera.fov * Math.PI / 180, tv = Math.tan(vf / 2) * (bot - top) / H * .94, th = Math.tan(vf / 2) * camera.aspect * (port ? .93 : .92);
+        // keep clear of THREE and AXIS until they leave, then use the whole stage
+        const port = camera.aspect < .8, L = port ? [0, W, band[0], band[1]] : zoneL, F = [0, W, band[2], band[3]], f2 = fe * fe, z4 = L.map((x, i) => x + (F[i] - x) * f2); // the zone only opens up once the titles are nearly gone
+        const [lf, rt, top, bot] = z4;
+        const vf = camera.fov * Math.PI / 180, tv = Math.tan(vf / 2) * (bot - top) / H * .94, th = Math.tan(vf / 2) * camera.aspect * (rt - lf) / W * (port ? .93 : .92);
         // the camera pulls back just far enough to keep every corner of the growing build inside the band, at any rotation
         const g = .35 + .65 * e; cn.copy(c1).multiplyScalar(g); // the build grows out from the origin
         root.position.set(0, 0, 0); root.updateMatrixWorld(true);
@@ -1057,7 +1063,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
           z = Math.max(z, ck.z + Math.abs(ck.x) / th, ck.z + Math.abs(ck.y) / tv);
         }
         camera.position.z = z * (port ? 1 : .92); // box corners overstate the real outline
-        camera.setViewOffset(W, H, 0, H / 2 - (top + bot) / 2, W, H);
+        camera.setViewOffset(W, H, W / 2 - (lf + rt) / 2, H / 2 - (top + bot) / 2, W, H);
       }
       // words are written along the axes as they grow
       placeLabels(q, t);
@@ -1078,7 +1084,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       wa.style.transform = `translateY(${-fe * 160}px)`; wb.style.transform = `translateY(${fe * 160}px)`;
       wa.style.opacity = wb.style.opacity = 1 - fe;
       const mk = clamp((p - .64) / .14), me = mk * mk * (3 - 2 * mk);
-      mini.style.opacity = me; mini.style.transform = `translate(var(--x,0), ${(1 - me) * 40}px)`;
+      mini.style.opacity = me; mini.style.transform = `translate(-50%, calc(-50% + ${(1 - me) * 30}px)) scale(${.96 + .04 * me})`;
     }
     hdr.classList.toggle('solid', r.bottom < innerHeight + 2);
     const mr = mf.getBoundingClientRect();
