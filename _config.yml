@@ -1,0 +1,22 @@
+# Jekyll settings. GitHub Pages builds the site from these automatically, so there is nothing to install.
+title: Three Axis Engineering
+url: https://threeaxisengineering.com
+lang: en-GB
+timezone: Europe/London
+markdown: kramdown
+future: true   # show projects and posts even if their date is ahead
+permalink: /blog/:year/:month/:title/
+
+# projects live in _projects/, one file each; each gets its own page at /projects/<file-name>/
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+
+defaults:
+  - scope: { path: "", type: projects }
+    values: { layout: project }
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+
+exclude: [README.md, CNAME, .gitignore]

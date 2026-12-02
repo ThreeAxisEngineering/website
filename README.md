@@ -1,10 +1,15 @@
 # Three Axis Engineering website
 
-Plain HTML/CSS/JS. No build step, nothing to install.
+Plain HTML/CSS/JS. GitHub Pages builds the extra pages (projects, blog, MECH / AERO / EEE) with Jekyll automatically, so there's still nothing to install.
 
 ## Files
 - `index.html` – the page itself: layout, 3D model, bio and workshop list. It loads Three.js (the 3D library) from a free CDN, so there's nothing to install.
-- `projects.js` – **the file you normally edit**: brand name, the two giant hero words, your name, links, form address and the workshop log.
+- `projects.js` – brand name, the two giant hero words, your name, links and form address.
+- `_projects/` – one Markdown file per project. Each gets its own page and appears on the home page log, the Projects page and its discipline pages.
+- `_posts/` – one Markdown file per blog post.
+- `_templates/` – copy-and-fill starting points for a project and a post.
+- `_data/disciplines.yml` – the text on the MECH, AERO and EEE pages.
+- `_layouts/`, `_includes/`, `assets/css/site.css`, `assets/js/site.js` – the look of the inner pages.
 
 ## 1. Put the site online with GitHub Pages (free)
 Your GitHub account is **ThreeAxisEngineering**, so the site's free address is `https://threeaxisengineering.github.io`.
@@ -23,8 +28,19 @@ GitHub Pages can't receive form messages by itself, so the form uses Formspree (
 3. Paste it into `projects.js`: `formEndpoint: "https://formspree.io/f/abcdwxyz",` and commit.
 4. Send yourself a test suggestion from the live site. The first one asks you to confirm by email.
 
-## 3. Add a project to the workshop log
-In `projects.js`, copy the example block from the comment into the `[ ]` list and fill it in. `axis` sets the colour and letter: Mechanical = X (red), Aero = Y (blue), Electrical = Z (green). The counter and numbering update automatically.
+## 3. Add a project
+1. On GitHub open `_templates/project.md` and copy its contents.
+2. Go to the `_projects` folder, **Add file → Create new file**, name it e.g. `sallen-key-filter.md` and paste.
+3. Fill in the lines at the top (title, `disciplines: [eee]`, status, date, summary) and write the project up underneath in Markdown.
+4. Photos: **Add file → Upload files** into `assets/projects/sallen-key-filter/`, then use `![caption](/assets/projects/sallen-key-filter/photo.jpg)`.
+5. CAD and code: put them in the project's own GitHub repository and paste its link as `repo:`. For single downloads list them under `files:`. GitHub's limit is 100 MB per file.
+6. **Commit changes.** About a minute later the project has its own page at `/projects/sallen-key-filter/` and shows up everywhere it should.
+
+## 3b. Write a blog post
+1. Copy `_templates/post.md`.
+2. In `_posts`, create a file named with the date first: `2026-12-02-new-3d-printer.md`, and paste.
+3. Upload photos to `assets/blog/` and reference them as in the template. Phone photos are large, so shrink them to about 2000 px wide first if you can.
+4. Commit. It appears on `/blog/` about a minute later.
 
 ## 4. Use your own domain: threeaxisengineering.com
 **Buying it.** A .com costs about £8–10 a year. Use a registrar that charges a flat renewal price and gives free WHOIS privacy:

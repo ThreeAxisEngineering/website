@@ -1,0 +1,13 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.title }} blog</title>
+  <link href="{{ site.url }}/blog/"/>
+  <link rel="self" href="{{ site.url }}/feed.xml"/>
+  <id>{{ site.url }}/blog/</id>
+  <updated>{{ site.time | date_to_xmlschema }}</updated>
+  {% for p in site.posts limit: 20 %}<entry><title>{{ p.title | xml_escape }}</title><link href="{{ site.url }}{{ p.url }}"/><id>{{ site.url }}{{ p.url }}</id><updated>{{ p.date | date_to_xmlschema }}</updated><summary>{{ p.summary | default: p.excerpt | strip_html | xml_escape | truncate: 300 }}</summary></entry>
+  {% endfor %}
+</feed>

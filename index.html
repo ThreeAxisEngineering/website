@@ -33,52 +33,14 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
 <style>
 /* VOICE occasion-grade portfolio: calm, matte, precise, with a few confident interactive moments
    IDEA an engineering exploded-view drawing: each discipline lives on its own axis (X mech, Y aero, Z elec)
    PICTURE a matte clay 3D assembly (gear, wing, circuit board on a hub) that explodes along X/Y/Z as you scroll
    COLOUR fixed matte cream #EFEBE4, ink #1F2226, steel #456990 band, rose #C1666B / blue #2176AE / sage #659157 for the axes
    TYPE Archivo extra-wide 800 for the wordmark and heads, Instrument Sans text, JetBrains Mono for drawing annotations
-   LAYOUT hero pinned for ~2.5 screens: giant THREE top-left, AXIS bottom-right, 3D in between; then marquee, manifesto, axis rows, log, title-block form, giant footer */
-:root{color-scheme:light;--bg:#EFEBE4;--paper:#F7F5F0;--ink:#1F2226;--mute:#6E7178;--line:#D3CCC0;--steel:#456990;--blue:#2176AE;--rose:#C1666B;--blush:#CC8B86;--sage:#659157;--slate:#A9B4C2;--wide:"Archivo",Inter,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--gut:max(5vw,16px,env(safe-area-inset-left,0px));--gutr:max(5vw,16px,env(safe-area-inset-right,0px));--ease:cubic-bezier(.16,1,.3,1)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-a{color:inherit}
-.pad{padding-left:var(--gut);padding-right:var(--gutr)}
-.mono{font:500 13px/1.4 var(--mono);letter-spacing:.02em}
-.wide{font-family:var(--wide);font-stretch:125%;font-weight:800;letter-spacing:-.03em;line-height:.86;text-transform:uppercase}
-header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:14px;transition:background .4s}
-header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 16px var(--wide);font-stretch:112%;letter-spacing:-.01em}
-nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-nav a{text-decoration:none;font-size:15px;font-weight:500;padding:7px 12px;border-radius:999px;position:relative;overflow:hidden}
-nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
-@media(hover:hover){nav a:hover::after{transform:scaleX(1);transform-origin:left}}
-nav a.cta{background:var(--ink);color:var(--bg)}
-nav a.cta::after{display:none}
-nav .links{display:contents}
-nav .ytm{display:none}
-.logo,nav a{white-space:nowrap}
-section[id]{scroll-margin-top:24px}
-.menu{display:none;align-items:center;gap:8px;font:500 15px "Instrument Sans",sans-serif;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer}
-.menu i,.menu i::before{display:block;width:14px;height:1.5px;background:currentColor;transition:transform .4s var(--ease)}
-.menu i{position:relative;transform:translateY(-2.5px)}.menu i::before{content:"";position:absolute;top:5px}
-header.open .menu i{transform:rotate(45deg)}header.open .menu i::before{transform:translateY(-5px) rotate(-90deg)}
-a,button,label{-webkit-tap-highlight-color:transparent}
-@media(max-width:560px){
-  nav{flex-wrap:nowrap;gap:8px}
-  .menu{display:inline-flex}
-  nav>.cta{display:none}
-  nav .links .ytm{display:block}
-  nav .links{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:0;z-index:-1;padding:calc(76px + env(safe-area-inset-top,0px)) var(--gutr) 18px var(--gut);background:var(--bg);border-bottom:1.5px solid var(--ink);transform:translateY(-100%);visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
-  header.open .links{transform:none;visibility:visible;transition:transform .5s var(--ease)}
-  nav .links a{font:700 34px/1 var(--wide);font-stretch:115%;letter-spacing:-.02em;text-transform:uppercase;padding:14px 0;border-radius:0;border-top:1px solid var(--line)}
-  nav .links a::after{display:none}
-  .logo{font-size:15px}
-}
-@media(max-width:380px){.menu{font-size:0;gap:0;padding:0;width:40px;height:40px;justify-content:center}.logo{font-size:14px;gap:8px}}
+   LAYOUT hero pinned for ~2.5 screens: giant THREE top-left, AXIS bottom-right, 3D in between; then manifesto, axis rows, log, title-block form, giant footer */
 .track{height:320svh;position:relative}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 .wm{position:absolute;font-size:clamp(68px,17.5vw,300px);margin:0;white-space:nowrap;will-change:transform}
@@ -86,20 +48,15 @@ a,button,label{-webkit-tap-highlight-color:transparent}
 .wm.b{bottom:clamp(64px,9vh,110px);right:var(--gutr)}
 #gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:pan-y;cursor:grab}
 #gl.drag{cursor:grabbing}
+#gl.link{cursor:pointer}
 .wm .eng{display:block;width:max-content;margin:.16em -.42em 0 auto;font-weight:600;font-stretch:100%;letter-spacing:.42em;line-height:1}
 @media(max-width:720px){.track{height:220svh}}
-.marq{background:var(--steel);color:var(--bg);overflow:hidden;padding-block:clamp(18px,2.6vw,30px)}
-.marq .row{display:flex;width:max-content}
-.marq span{font-size:clamp(40px,7vw,96px);padding-right:.5em;display:flex;align-items:center;gap:.5em}
-.marq span::after{content:"";width:.3em;height:.3em;background:var(--blush);transform:rotate(45deg)}
-.marq span:nth-child(2n){color:transparent;-webkit-text-stroke:1.5px var(--bg)}
 .manifest{padding-block:clamp(72px,12vw,180px)}
 .manifest p{font:500 clamp(28px,4.2vw,62px)/1.12 var(--wide);font-stretch:100%;letter-spacing:-.025em;margin:0;max-width:20em}
 .manifest .w{opacity:var(--o,1);transition:opacity .2s}
 .manifest em{font-style:normal;color:var(--steel)}
-.label{display:flex;justify-content:space-between;gap:16px;border-top:1.5px solid var(--ink);padding-top:12px;margin-bottom:clamp(28px,4vw,48px);color:var(--mute)}
 .axes{padding-bottom:clamp(64px,9vw,140px)}
-.axis{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:20px;padding-block:clamp(20px,3vw,40px);border-bottom:1px solid var(--line);isolation:isolate}
+.axis{text-decoration:none;position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:20px;padding-block:clamp(20px,3vw,40px);border-bottom:1px solid var(--line);isolation:isolate}
 .axis::before{content:"";position:absolute;inset:0 calc(-1*var(--gutr)) 0 calc(-1*var(--gut));background:var(--c);transform:scaleY(0);transform-origin:bottom;transition:transform .6s var(--ease);z-index:-1}
 @media(hover:hover){.axis:hover::before{transform:scaleY(1)}.axis:hover{color:#fff}.axis:hover p{color:rgba(255,255,255,.88)}.axis:hover .k i{background:#fff}.axis:hover h3{transform:translateX(14px)}}
 .axis.on::before{transform:scaleY(1)}.axis.on{color:#fff}.axis.on p{color:rgba(255,255,255,.88)}.axis.on .k i{background:#fff}.axis.on h3{transform:translateX(8px)}
@@ -107,12 +64,15 @@ a,button,label{-webkit-tap-highlight-color:transparent}
 .axis .k i{width:10px;height:10px;border-radius:50%;background:var(--c);transition:background .4s}
 .axis h3{margin:0;font-size:clamp(36px,5.8vw,92px);font-stretch:100%;transition:transform .6s var(--ease)}
 .axis p{margin:0;color:var(--mute);max-width:34ch;justify-self:end;transition:color .4s}
+.axis .go{display:block;margin-top:8px;font-size:22px;color:var(--ink);transition:transform .6s var(--ease),color .4s}
+@media(hover:hover){.axis:hover .go{color:#fff;transform:translateX(10px)}}.axis.on .go{color:#fff}
 @media(max-width:720px){.axis{grid-template-columns:minmax(0,1fr);gap:10px}.axis p{justify-self:start}}
 .log{padding-block:clamp(64px,9vw,140px);background:var(--paper)}
 .loghead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;margin-bottom:clamp(28px,4vw,48px)}
 .loghead h2{font-size:clamp(44px,8vw,120px);margin:0}
 .count{font:300 clamp(64px,12vw,180px)/.8 var(--wide);font-stretch:62%;letter-spacing:-.04em;color:var(--slate);font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
+.log .more{margin:0 0 clamp(18px,2.4vw,28px)}.log .more a{color:var(--steel);text-decoration:none;font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:16px}
 th{font:500 13px var(--mono);color:var(--mute);text-align:left;padding:10px 12px 10px 0;border-bottom:1.5px solid var(--ink)}
 td{padding:18px 12px 18px 0;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -162,16 +122,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
 .yt .play{flex:none;width:64px;height:64px;border-radius:50%;background:var(--rose);display:grid;place-items:center;transition:transform .6s var(--ease)}
 @media(hover:hover){.yt:hover .play{transform:scale(1.15) rotate(90deg)}}.yt:active .play{transform:scale(1.15) rotate(90deg)}
 .yt .row{display:flex;justify-content:space-between;align-items:end;gap:16px}
-footer{padding-top:20px;overflow:hidden}
-.fl{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);border-top:1.5px solid var(--ink);padding-top:14px}
-.fl a{text-decoration:none;margin-left:16px}
-@media(hover:hover){.fl a:hover{color:var(--ink)}}
-.big{font-size:clamp(50px,15.6vw,280px);white-space:nowrap;margin:clamp(24px,4vw,48px) 0 0;line-height:.8}
-.note{color:var(--mute);padding-block:14px calc(14px + env(safe-area-inset-bottom,0px))}
-.js .rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1.2s var(--ease)}
-.js .rv.in{opacity:1;transform:none}
 @media(max-width:720px){
-  body::after{mix-blend-mode:normal;opacity:.12}
   .wm.b{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
   .loghead{grid-template-columns:minmax(0,1fr);gap:4px}
   .loghead h2,.suggest h2{font-size:clamp(30px,11.5vw,64px)}
@@ -186,18 +137,14 @@ footer{padding-top:20px;overflow:hidden}
   tr.empty td.n{grid-row:auto}
   tr.empty td.t{padding-block:0}
   .ax span{min-width:48px;height:44px}
-  .fl{flex-direction:column;gap:10px}
-  #flinks{display:flex;flex-wrap:wrap;gap:6px 18px}
-  .fl a{margin-left:0;padding-block:4px}
   .yt{min-height:240px}
   .manifest p{font-size:clamp(25px,7vw,34px)}
 }
-@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 
 <header class="pad" id="hdr">
   <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g stroke-width="2.6" stroke-linecap="round"><path d="M10 16V4" stroke="#2176AE"/><path d="M10 16h12" stroke="#C1666B"/><path d="M10 16l-6 6" stroke="#659157"/></g><circle cx="10" cy="16" r="2.4" fill="#1F2226"/></svg><span class="brand"></span></a>
-  <nav><div class="links" id="links"><a class="ytm" href="#log">Projects</a><a href="#about">About</a><a href="#suggest">Suggest</a><a class="js-yt" href="#">YouTube ↗</a></div><a class="cta" href="#log">Projects</a><button class="menu" type="button" aria-expanded="false" aria-controls="links"><i></i>Menu</button></nav>
+  <nav><div class="links" id="links"><a class="ytm" href="/projects/">Projects</a><a class="dsc" href="/mech/">Mech</a><a class="dsc" href="/aero/">Aero</a><a class="dsc" href="/eee/">EEE</a><a href="/blog/">Blog</a><a href="#about">About</a><a href="#suggest">Suggest</a><a class="js-yt" href="#">YouTube ↗</a></div><a class="cta" href="/projects/">Projects</a><button class="menu" type="button" aria-expanded="false" aria-controls="links"><i></i>Menu</button></nav>
 </header>
 
 <main id="top">
@@ -209,8 +156,6 @@ footer{padding-top:20px;overflow:hidden}
     </div>
   </section>
 
-  <div class="marq" aria-hidden="true"><div class="row" id="mq"></div></div>
-
   <section class="manifest pad" id="about">
     <div class="label mono rv"><span>About</span><span>Nottingham, UK</span></div>
     <p id="mf">Three Axis Engineering is our portfolio of engineering projects. We find interesting problems, then design, build and test the things that solve them. Every project is <em>measured against the theory</em> and written up in full here, including what didn't work. Started by engineering students at the University of Nottingham, it takes what's taught in lectures and puts it to work on real hardware, from circuits and power electronics to mechanisms and aerodynamics. The builds are filmed for YouTube too.</p>
@@ -218,13 +163,14 @@ footer{padding-top:20px;overflow:hidden}
 
   <section class="axes pad">
     <div class="label mono rv"><span>Disciplines</span><span>3 axes</span></div>
-    <div class="axis rv" style="--c:var(--rose)"><span class="k"><i></i>X</span><h3 class="wide">Mechanical</h3><p>Mechanisms, CAD and 3D printed parts that have to survive real loads.</p></div>
-    <div class="axis rv" style="--c:var(--blue)"><span class="k"><i></i>Y</span><h3 class="wide">Aero</h3><p>Aerofoils, props and thrust: things that fly, measured properly.</p></div>
-    <div class="axis rv" style="--c:var(--sage)"><span class="k"><i></i>Z</span><h3 class="wide">Electrical</h3><p>Analog filters, power electronics and ESP32 builds, checked on the scope.</p></div>
+    <a class="axis rv" href="/mech/" style="--c:var(--rose)"><span class="k"><i></i>X</span><h3 class="wide">Mechanical</h3><p>Mechanisms, CAD and 3D printed parts that have to survive real loads.<span class="go" aria-hidden="true">→</span></p></a>
+    <a class="axis rv" href="/aero/" style="--c:var(--blue)"><span class="k"><i></i>Y</span><h3 class="wide">Aero</h3><p>Aerofoils, props and thrust: things that fly, measured properly.<span class="go" aria-hidden="true">→</span></p></a>
+    <a class="axis rv" href="/eee/" style="--c:var(--sage)"><span class="k"><i></i>Z</span><h3 class="wide">Electrical</h3><p>Analog filters, power electronics and ESP32 builds, checked on the scope.<span class="go" aria-hidden="true">→</span></p></a>
   </section>
 
   <section class="log pad" id="log">
     <div class="loghead rv"><h2 class="wide">Project<br>log</h2><div class="count" id="count">000</div></div>
+    <p class="more rv"><a href="/projects/">See every project, with write-ups and files →</a></p>
     <div class="scroll rv"><table><thead><tr><th>No.</th><th>Project</th><th>Axis</th><th>Applies</th><th>Status</th><th>Date</th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
 
@@ -279,7 +225,7 @@ footer{padding-top:20px;overflow:hidden}
 <script>
 {
   document.documentElement.classList.add('js');
-  const S = window.SITE || {}, P = window.PROJECTS || [];
+  const S = window.SITE || {};
   const $ = q => document.querySelector(q), $$ = q => document.querySelectorAll(q);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -331,11 +277,6 @@ footer{padding-top:20px;overflow:hidden}
   fitAll(); let lastVW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastVW) { lastVW = innerWidth; fitAll(); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
 
-  // marquee: speeds up with scroll velocity
-  $('#mq').innerHTML = ['Design', 'Build', 'Test', 'Document'].map(w => `<span class="wide">${w}</span>`).join('').repeat(4);
-  let mqAnim = null;
-  if (!RM && $('#mq').animate) mqAnim = $('#mq').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], { duration: 26000, iterations: Infinity });
-
   // manifesto: split into words for the scroll reveal
   const mf = $('#mf');
   const walk = n => { [...n.childNodes].forEach(c => { if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.append(t); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; f.append(s); } }); c.replaceWith(f); } else if (c.nodeType === 1) walk(c); }); };
@@ -347,12 +288,17 @@ footer{padding-top:20px;overflow:hidden}
 
   // workshop log
   const AX = { Mechanical: ['X', 'var(--rose)'], Aero: ['Y', 'var(--blue)'], Electrical: ['Z', 'var(--sage)'] };
-  $('#count').textContent = String(P.length).padStart(3, '0');
-  $('#rows').innerHTML = P.length ? P.map((p, i) => {
-    const a = AX[p.axis] || ['?', 'var(--slate)'];
-    const t = p.link && /^https?:|^[\w-]+\.html$/.test(p.link) ? `<a href="${esc(p.link)}">${esc(p.title)}</a>` : esc(p.title);
-    return `<tr><td class="n">${String(P.length - i).padStart(3, '0')}</td><td class="t">${t}</td><td data-l="Axis" style="white-space:nowrap"><span class="dot" style="background:${a[1]}"></span>${a[0]} ${esc(p.axis)}</td><td data-l="Applies">${esc(p.module || '')}</td><td data-l="Status">${esc(p.status)}</td><td data-l="Date" style="white-space:nowrap">${esc(p.date)}</td></tr>`;
-  }).join('') : `<tr class="empty"><td class="n">001</td><td class="t" colspan="5">Nothing logged yet. The first build goes here.</td></tr>`;
+  const renderLog = P => {
+    $('#count').textContent = String(P.length).padStart(3, '0');
+    $('#rows').innerHTML = P.length ? P.map((p, i) => {
+      const a = AX[p.axis] || ['?', 'var(--slate)'];
+      const t = p.link && /^https?:|^\/[\w\/-]*$/.test(p.link) ? `<a href="${esc(p.link)}">${esc(p.title)}</a>` : esc(p.title);
+      return `<tr><td class="n">${String(P.length - i).padStart(3, '0')}</td><td class="t">${t}</td><td data-l="Axis" style="white-space:nowrap"><span class="dot" style="background:${a[1]}"></span>${a[0]} ${esc(p.axis)}</td><td data-l="Applies">${esc(p.module || '')}</td><td data-l="Status">${esc(p.status)}</td><td data-l="Date" style="white-space:nowrap">${esc(p.date)}</td></tr>`;
+    }).join('') : `<tr class="empty"><td class="n">001</td><td class="t" colspan="5">Nothing logged yet. The first build goes here.</td></tr>`;
+  };
+  renderLog([]);
+  // the project files in _projects/ are listed in projects.json when GitHub Pages builds the site
+  fetch('/projects.json').then(r => r.ok ? r.json() : []).then(renderLog).catch(() => {});
 
   // suggestion form (Formspree)
   const form = $('#sform'), msg = $('#f-msg'), btn = $('#f-btn');
@@ -878,8 +824,8 @@ footer{padding-top:20px;overflow:hidden}
       };
 
       // ======================= placement: each word finds clear space beside its part =======================
-      const words = [[mkAero(), wingG, 1.15, [1, -.3], [-.35, -1]], [mkMech(), gearG, 1.0, [1, .1], [-.3, 1]], [mkEEE(), pcbG, .62, [-1, -.45], [-.2, -1]]].map(([w, part, r, pd, pp]) => {
-        w.G.visible = false; scene.add(w.G); return Object.assign(w, { part, r, pd, pp, cur: null, pick: null });
+      const words = [[mkAero(), wingG, 1.15, [1, -.3], [-.35, -1], '/aero/'], [mkMech(), gearG, 1.0, [1, .1], [-.3, 1], '/mech/'], [mkEEE(), pcbG, .62, [-1, -.45], [-.2, -1], '/eee/']].map(([w, part, r, pd, pp, url]) => {
+        w.G.visible = false; scene.add(w.G); return Object.assign(w, { part, r, pd, pp, url, cur: null, pick: null, h: 0, hov: false, box: null });
       });
       const parts = [[gearG, 1.0], [wingG, 1.15], [pcbG, .9], [asm, .95]];
       const va = new T.Vector3(), vb = new T.Vector3(), vc = new T.Vector3();
@@ -888,7 +834,7 @@ footer{padding-top:20px;overflow:hidden}
       const hitCircle = (R, c) => { const dx = Math.max(R.l - c.x, 0, c.x - R.r), dy = Math.max(R.t - c.y, 0, c.y - R.b); return dx * dx + dy * dy < c.r * c.r; };
       const hitRect = (R, S, m = 12) => R.l < S.r + m && R.r > S.l - m && R.t < S.b + m && R.b > S.t - m;
       let clk = 0, lastT = null;
-      return (a, t) => {
+      const place = (a, t) => {
         root.updateMatrixWorld(true);
         // nothing in the words moves until they are fully built; then all three start together
         const run = a >= .999 ? 1 : 0;
@@ -902,30 +848,40 @@ footer{padding-top:20px;overflow:hidden}
           wd.upd(a, clk, th, run);
           const pc = proj(wd.part, wd.r);
           // size of the word on screen at scale 1 (world units = font units * U)
-          vc.set(0, 0, 0); wd.part.getWorldPosition(vc); vb.copy(vc).add({ x: wd.hw * U, y: wd.hh * U, z: 0 }).project(camera); vc.project(camera);
+          vc.set(0, 0, 0); wd.part.getWorldPosition(vc); vb.copy(vc).add({ x: (wd.hw + (port ? 0 : .4)) * U, y: wd.hh * U, z: 0 }).project(camera); vc.project(camera);
           const big = port ? 1.8 : 1, lw0 = Math.abs(vb.x - vc.x) / 2 * W * big, lh0 = Math.abs(vb.y - vc.y) / 2 * H * big, pref = port ? wd.pp : wd.pd, pl = Math.hypot(...pref);
           const order = dirs.slice().sort((d1, d2) => Math.hypot(d1[0] - pref[0] / pl, d1[1] - pref[1] / pl) - Math.hypot(d2[0] - pref[0] / pl, d2[1] - pref[1] / pl));
           order.unshift([pref[0] / pl, pref[1] / pl]);
-          const test = (d, s) => {
+          const test = (d, s, slack = 1) => {
             const lw = lw0 * s, lh = lh0 * s, dist = pc.r + lw * Math.abs(d[0]) + lh * Math.abs(d[1]) + 16;
             const x = clamp(pc.x + d[0] * dist, lw + 20, W - lw - 20), y = clamp(pc.y + d[1] * dist, lh + 66, H - lh - 20);
             const R = { l: x - lw, r: x + lw, t: y - lh, b: y + lh };
-            if (circles.some(c => hitCircle(R, c)) || placed.some(S => hitRect(R, S))) return null;
+            if (circles.some(c => hitCircle(R, { x: c.x, y: c.y, r: c.r * slack })) || placed.some(S => hitRect(R, S))) return null;
             return { x, y, s, R, d };
           };
-          let best = wd.pick && test(wd.pick.d, wd.pick.s);
-          if (best && best.s < 1) { const up = test(best.d, Math.min(1, best.s + .15)); if (up) best = up; }
+          // keep the current spot through the model's idle sway; only try a bigger size while the word is still building
+          let best = wd.pick && test(wd.pick.d, wd.pick.s, .85);
+          if (best && best.s < 1 && a < 1) { const up = test(best.d, Math.min(1, best.s + .15)); if (up) best = up; }
           for (const d of order.slice(0, 3)) { if (best) break; for (const s of [1, .85, .72, .62]) { best = test(d, s); if (best) break; } }
           for (const s of [1, .85, .72, .6, .5]) { if (best) break; for (const d of order.slice(3, 10)) { best = test(d, s); if (best) break; } }
           if (!best) { const s = .5, d = order[0]; best = { s, d, ...(() => { const lw = lw0 * s, lh = lh0 * s, dist = pc.r + lw * Math.abs(d[0]) + lh * Math.abs(d[1]) + 16, x = clamp(pc.x + d[0] * dist, lw + 20, W - lw - 20), y = clamp(pc.y + d[1] * dist, lh + 66, H - lh - 20); return { x, y, R: { l: x - lw, r: x + lw, t: y - lh, b: y + lh } }; })() }; }
           wd.pick = best; placed.push(best.R);
           const c = wd.cur || (wd.cur = { x: best.x, y: best.y, s: best.s }), e = .14;
           c.x += (best.x - c.x) * e; c.y += (best.y - c.y) * e; c.s += (best.s - c.s) * e;
-          vc.set(c.x / W * 2 - 1, 1 - c.y / H * 2, pc.z).unproject(camera);
-          wd.G.position.copy(vc); wd.G.scale.setScalar(U * c.s * (port ? 1.8 : 1));
+
+          // hover: the word grows a little and becomes a link to its discipline page
+          wd.h += ((wd.hov && a > .9 ? 1 : 0) - wd.h) * .18;
+          const g = 1 + .14 * wd.h, hw = lw0 * c.s * g, hh = lh0 * c.s * g;
+          const cx = clamp(c.x, Math.min(hw + 10, W / 2), Math.max(W - hw - 10, W / 2)), cy = clamp(c.y, Math.min(hh + 60, H / 2), Math.max(H - hh - 10, H / 2)); // grow without leaving the screen
+          wd.box = a > .9 ? { l: cx - hw, r: cx + hw, t: cy - hh, b: cy + hh } : null;
+          vc.set(cx / W * 2 - 1, 1 - cy / H * 2, pc.z).unproject(camera);
+          wd.G.position.copy(vc); wd.G.scale.setScalar(U * c.s * (port ? 1.8 : 1) * g);
           wd.G.rotation.set(-.12 + mouse.y * .3, -.22 + mouse.x * .45, 0);
         });
       };
+      place.hit = (x, y) => words.find(w => w.G.visible && w.box && x > w.box.l && x < w.box.r && y > w.box.t && y < w.box.b) || null;
+      place.hover = w => words.forEach(o => { o.hov = o === w; });
+      return place;
     })();
 
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -935,6 +891,16 @@ footer{padding-top:20px;overflow:hidden}
     cv.addEventListener('pointerdown', e => { spin.id = e.pointerId; spin.x = e.clientX; spin.v = 0; cv.classList.add('drag'); });
     addEventListener('pointermove', e => { if (e.pointerId !== spin.id) return; const dx = e.clientX - spin.x; spin.x = e.clientX; spin.v = dx * .012; spin.yaw += spin.v; }, { passive: true });
     const endSpin = e => { if (e.pointerId === spin.id) { spin.id = null; cv.classList.remove('drag'); } };
+    // the AERO / MECH / EEE words are links: they grow under the pointer and a click or tap opens their page
+    const wordAt = e => { const b = cv.getBoundingClientRect(); return placeLabels.hit(e.clientX - b.left, e.clientY - b.top); };
+    let downAt = null;
+    cv.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+    cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || spin.id !== null) return; const w = wordAt(e); placeLabels.hover(w); cv.classList.toggle('link', !!w); });
+    cv.addEventListener('pointerleave', () => { placeLabels.hover(null); cv.classList.remove('link'); });
+    cv.addEventListener('pointerup', e => {
+      if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 8) { const w = wordAt(e); if (w) { placeLabels.hover(w); location.href = w.url; } }
+      downAt = null;
+    });
     addEventListener('pointerup', endSpin); addEventListener('pointercancel', endSpin);
     let band = [0, 1, 0, 1]; // free space for the model: [top, bottom] with the words in place, then once they've flown off
     let W = 0, H = 0;
@@ -994,7 +960,6 @@ footer{padding-top:20px;overflow:hidden}
 
   // ---------- frame loop ----------
   const stage = $('.stage'), hdr = $('#hdr'), wa = $('.wm.a'), wb = $('.wm.b');
-  let lastY = scrollY, vel = 0;
   const t0 = performance.now();
   const frame = now => {
     const t = (now - t0) / 1000, r = hero.getBoundingClientRect();
@@ -1006,8 +971,6 @@ footer{padding-top:20px;overflow:hidden}
       wa.style.opacity = wb.style.opacity = 1 - fe;
     }
     hdr.classList.toggle('solid', r.bottom < innerHeight + 2);
-    const dy = scrollY - lastY; lastY = scrollY; vel += (Math.abs(dy) - vel) * .1;
-    if (mqAnim) mqAnim.playbackRate = 1 + Math.min(6, vel * .25);
     const mr = mf.getBoundingClientRect();
     if (mr.top < innerHeight && mr.bottom > 0) {
       const q = clamp((innerHeight * .85 - mr.top) / (mr.height + innerHeight * .2));
