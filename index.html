@@ -51,6 +51,11 @@
 #gl.link{cursor:pointer}
 .wm .eng{display:block;width:max-content;margin:.16em -.42em 0 auto;font-weight:600;font-stretch:100%;letter-spacing:.42em;line-height:1}
 @media(max-width:720px){.track{height:220svh}}
+/* once the model is fully exploded the title comes back, small and soft, in the empty bottom-left corner */
+.mini{position:absolute;left:var(--gut);bottom:clamp(40px,7vh,84px);z-index:1;color:#A6A39C;opacity:0;pointer-events:none;will-change:transform,opacity}
+.mini .t{display:block;font-size:clamp(30px,3.4vw,56px);line-height:.9;white-space:nowrap}
+.mini .e{display:block;width:max-content;font:600 clamp(10px,.95vw,15px)/1 var(--wide);text-transform:uppercase;margin-top:.7em;white-space:nowrap}
+@media(max-width:560px){.mini{display:none}} /* phones: the words already fill the screen */
 .manifest{padding-block:clamp(72px,12vw,180px)}
 .manifest #mf{font:500 clamp(26px,3vw,46px)/1.14 var(--wide);font-stretch:100%;letter-spacing:-.025em;margin:0;max-width:20em}
 .duo{display:grid;gap:clamp(40px,6vw,96px)}
@@ -174,6 +179,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     <div class="stage">
       <h1 class="wm wide a" aria-label="Three Axis Engineering">Three</h1>
       <div class="wm wide b" aria-hidden="true"><span class="ax">Axis</span><span class="eng">Engineering</span></div>
+      <div class="mini" aria-hidden="true"><span class="t wide">Three Axis</span><span class="e">Engineering</span></div>
       <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll. As they separate, three small working machines spell Aero, Mech and EEE: a rocket, jet, satellite and drone; a motor driving gears, belts, chains, cranks and wheels; and three circuits lighting LEDs and driving a servo."></canvas>
     </div>
   </section>
@@ -300,6 +306,11 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     const bw = $('.wm.b').scrollWidth; eng.style.display = ''; eng.style.fontSize = '100px';
     eng.style.fontSize = (bw / (eng.scrollWidth / 100 - .42)).toFixed(1) + 'px';
     fitEl($('#big'), inner, 400);
+    // the small lockup that returns after the explode: ENGINEERING tracked out to the width of THREE AXIS
+    const mt = $('.mini .t'), me = $('.mini .e'), n = me.textContent.length;
+    me.style.letterSpacing = '0px'; me.style.marginRight = '';
+    const ls = Math.max(0, (mt.offsetWidth - me.offsetWidth) / (n - 1));
+    me.style.letterSpacing = ls.toFixed(2) + 'px'; me.style.marginRight = (-ls).toFixed(2) + 'px';
   };
   fitAll(); let lastVW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastVW) { lastVW = innerWidth; fitAll(); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
@@ -372,13 +383,8 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
 
     const M = c => new T.MeshStandardMaterial({ color: c, roughness: .86, metalness: .02 });
     const mesh = (g, m) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
-    const rbox = (w, h, d, r) => {
-      const s = new T.Shape(), x = -w / 2, y = -h / 2;
-      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-      const g = new T.ExtrudeGeometry(s, { depth: d - .12, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 4, curveSegments: 8 }); g.center(); return g;
-    };
     const root = new T.Group(), asm = new T.Group(); root.add(asm); scene.add(root);
-    asm.add(mesh(rbox(1.15, 1.15, 1.25, .16), M(0xEEE8DE)));
+    asm.add(mesh(new T.SphereGeometry(.15, 28, 20), M(0x2B2E33))); // the origin dot of the logo triad
 
     const anim = [];
     const glow = c => new T.MeshBasicMaterial({ color: c, transparent: true });
@@ -474,8 +480,27 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       asm.add(g); return { rod, tip };
     });
 
+    // ---------- build-up: the bare triad's axes grow outward and each part assembles itself, piece by piece, riding the tip of its axis ----------
+    const pop = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+    const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+    // each axis is long enough for its word plus its part; the words set AX once they exist
+    const S0 = .5, L0 = 1.1, AX = [3.6, 3.6, 3]; // the word starts S0 from the origin
+    const place = f => { // f: 0 bare triad .. 1 fully grown
+      rods.forEach((rd, i) => { const L = L0 + (AX[i] - L0) * f; rd.rod.scale.y = L; rd.tip.position.y = L + .1; });
+      // each part rides just behind the tip of its axis
+      gearG.position.x = rods[0].rod.scale.y - .36; wingG.position.y = rods[1].rod.scale.y - .4; pcbG.position.z = rods[2].rod.scale.y - .4;
+    };
+    const builds = [gearG, wingG, pcbG].map(g => ({
+      pcs: g.children.filter(c => c.castShadow || c.isGroup).map(m => ({ m, s0: m.scale.clone() })), // solid pieces pop in one after another
+      fx: g.children.filter(c => !c.castShadow && !c.isGroup) // airflow, LED and current pulses switch on once the part is complete
+    }));
+    const buildAt = q => builds.forEach((b, i) => {
+      const k = clamp((q - (.12 + i * .14)) / .42), n = b.pcs.length;
+      b.pcs.forEach((pc, j) => { const u = pop(clamp((k - j / n * .55) / .45)); pc.m.visible = u > 0; pc.m.scale.copy(pc.s0).multiplyScalar(Math.max(u, 1e-3)); });
+      b.fx.forEach(m => { m.visible = k >= 1; });
+    });
+
     // ---------- hero words: AERO, MECH and EEE are each a small working machine that assembles as the model opens ----------
-    const U = MOB ? .19 : .22; // world units per font unit for the hero words
     const placeLabels = (() => {
       const PI = Math.PI, HP = PI / 2, TAU = PI * 2;
       const back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
@@ -516,15 +541,16 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
         const at = i => (i * (3 + gap) - w / 2); // x offset of letter i, word centred
         const add = (obj, x, y, z = 0, rz = 0, order) => {
           const m = obj.isObject3D ? obj : new T.Mesh(obj, VC); m.position.set(x, y - 2, z); m.rotation.z = rz; G.add(m);
-          items.push({ m, s0: m.scale.clone(), key: order !== undefined ? order : x }); return m;
+          items.push({ m, s0: m.scale.clone(), key: order === 99 ? 99 : order !== undefined && order >= 0 && Math.abs(order - x) < 4 ? order : x }); return m; // pieces build where they sit on the line; 99 = effects that start last
         };
         const done = () => {
-          const ks = items.map(i => i.key), lo = Math.min(...ks), hi = Math.max(...ks);
-          items.forEach(i => { i.k = (i.key - lo) / (hi - lo || 1); });
+          const ks = items.map(i => i.key).filter(k => k < 99), lo = Math.min(...ks), hi = Math.max(...ks);
+          items.forEach(i => { i.k = Math.min(1, (i.key - lo) / (hi - lo || 1)); });
         };
         // t and th come from a clock that only runs once the words are fully built; run is 1 from then on
         const upd = (a, t, th, run) => {
-          items.forEach(i => { const k = back(clamp((a * 1.35 - i.k) / .35)); i.m.visible = k > 0; i.m.scale.copy(i.s0).multiplyScalar(Math.max(k, 1e-3)); });
+          const rv = G.userData.rev;
+          items.forEach(i => { const k = back(clamp((a * 1.35 - (rv ? 1 - i.k : i.k)) / .35)); i.m.visible = k > 0; i.m.scale.copy(i.s0).multiplyScalar(Math.max(k, 1e-3)); });
           ticks.forEach(f => f(t, th, run));
         };
         return { G, add, ticks, done, upd, at, hw: w / 2 + .9, hh: 2.9 };
@@ -849,69 +875,96 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
         // traces route out first, then pads and parts pop on
         const baseUpd = W1.upd;
         W1.upd = (a, t, th, run) => {
-          const A = a * Ltot * 1.25;
-          segs.forEach(s => { const k = clamp((A - s.c0) / s.L); s.m.visible = k > 0; s.m.scale.x = Math.max(k, 1e-3) * s.L; s.j.visible = k >= 1; });
-          pads.forEach(p => { const k = back(clamp((A - p.c) / 1.2)); p.m.visible = k > 0; p.m.scale.setScalar(Math.max(k, 1e-3)); });
+          const A = a * Ltot * 1.25, rv = W1.G.userData.rev; // flipped along its axis, the traces draw from the other end
+          segs.forEach(s => { const k = clamp((A - (rv ? Ltot - s.c0 - s.L : s.c0)) / s.L); s.m.visible = k > 0; s.m.scale.x = Math.max(k, 1e-3) * s.L; s.j.visible = k >= 1; });
+          pads.forEach(p => { const k = back(clamp((A - (rv ? Ltot - p.c : p.c)) / 1.2)); p.m.visible = k > 0; p.m.scale.setScalar(Math.max(k, 1e-3)); });
           baseUpd(clamp(a * 1.15 - .15), t, th, run);
         };
         W1.done();
         return W1;
       };
 
-      // ======================= placement: each word finds clear space beside its part =======================
-      const words = [[mkAero(), wingG, 1.15, [1, -.3], [-.35, -1], '/projects/?a=aero'], [mkMech(), gearG, 1.0, [1, .1], [-.3, 1], '/projects/?a=mech'], [mkEEE(), pcbG, .62, [-1, -.45], [-.2, -1], '/projects/?a=eee']].map(([w, part, r, pd, pp, url]) => {
-        w.G.visible = false; scene.add(w.G); return Object.assign(w, { part, r, pd, pp, url, cur: null, pick: null, h: 0, hov: false, box: null });
+      // ======================= the words are written along their own axis, sitting on the rod like a baseline =======================
+      const Uw = .2, GAP = .5; // asm units per font unit; space between a word and its part
+      const AXV = [new T.Vector3(1, 0, 0), new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1)];
+      const words = [[mkMech(), 0, '/projects/?a=mech'], [mkAero(), 1, '/projects/?a=aero'], [mkEEE(), 2, '/projects/?a=eee']].map(([w, ax, url]) => {
+        const pv = new T.Group(), D = new T.Group(); pv.add(w.G, D); asm.add(pv);
+        const len = w.hw * 2 * Uw;
+        AX[ax] = S0 + len + GAP + .4;
+        return Object.assign(w, { ax, url, pv, D, len, deco: [], sg: 1, h: 0, hov: false, box: null });
       });
-      const parts = [[gearG, 1.0], [wingG, 1.15], [pcbG, .9], [asm, .95]];
-      const va = new T.Vector3(), vb = new T.Vector3(), vc = new T.Vector3();
-      const proj = (obj, r) => { obj.getWorldPosition(va); vb.copy(va).add({ x: r * 1.3, y: 0, z: 0 }).project(camera); va.project(camera); return { x: (va.x + 1) / 2 * W, y: (1 - va.y) / 2 * H, r: Math.abs(vb.x - va.x) / 2 * W, z: va.z }; };
-      const dirs = [...Array(16)].map((_, i) => [Math.cos(i / 16 * TAU), Math.sin(i / 16 * TAU)]);
-      const hitCircle = (R, c) => { const dx = Math.max(R.l - c.x, 0, c.x - R.r), dy = Math.max(R.t - c.y, 0, c.y - R.b); return dx * dx + dy * dy < c.r * c.r; };
-      const hitRect = (R, S, m = 12) => R.l < S.r + m && R.r > S.l - m && R.t < S.b + m && R.b > S.t - m;
-      let clk = 0, lastT = null;
-      const place = (a, t) => {
+      const [wM, wA, wE] = words;
+      // decorations built off each line, in font units along the axis (x = distance from the origin), on the side away from the letters
+      const deco = (wd, obj, d, y, z = 0, rz = 0) => { const m = obj.isObject3D ? obj : new T.Mesh(obj, VC); m.position.set(d, y, z); m.rotation.z = rz; wd.D.add(m); wd.deco.push({ m, s0: m.scale.clone(), d: d * Uw }); return m; };
+      words.forEach(wd => { for (let d = 1.5; d * Uw < AX[wd.ax] - .7; d += 2) deco(wd, merge([P(box(.07, (d / 2 | 0) % 3 ? .45 : .8, .07), C.dk)]), d, 0); }); // ruler ticks across every axis
+      // MECH: a gear train hangs off its shaft and turns once everything is built
+      { let x = S0 / Uw + 1.2, y = -.95, k = 1, prev = 0; [12, 8, 14, 9, 11].forEach((n, i) => {
+          if (i) x += (prev + n) * MOD; prev = n;
+          const g = deco(wM, gearMesh(n, [C.r1, C.r2, C.r3][i % 3]), x, y + (i ? -(n - 12) * MOD : 0)), kk = k, c = i % 2 ? PI / n : 0; k *= -prev / n;
+          wM.ticks.push((t, th) => { g.rotation.z = kk * th * .8 * 12 / n + c; });
+          if (!i) deco(wM, merge([P(box(.14, .9, .14), C.st, 0, .45)]), x, -.95);
+        }); }
+      // EEE: copper traces branch off the line to a resistor, a capacitor, a via and a blinking LED
+      { const cu = (x0, y0, x1, y1) => deco(wE, merge([P(box(Math.abs(x1 - x0) + .12, Math.abs(y1 - y0) + .12, .05), C.cu)]), (x0 + x1) / 2, (y0 + y1) / 2);
+        const b0 = S0 / Uw + 1;
+        [[b0, -1.1, 1.6], [b0 + 4, -1.6, 2.6], [b0 + 7.5, -.9, 1.5]].forEach(([x, y, l], i) => {
+          cu(x, 0, x, y); cu(x, y, x + l, y);
+          deco(wE, merge([P(cyl(.2, .08, 16), C.au, 0, 0, 0, HP), P(cyl(.08, .1, 12), C.dk, 0, 0, 0, HP)]), x + l, y); // pad
+          if (i === 0) deco(wE, merge([P(box(.7, .28, .2), C.dk), P(box(.12, .3, .22), C.gd, -.33), P(box(.12, .3, .22), C.gd, .33)]), x + l / 2, y); // resistor
+          if (i === 1) deco(wE, merge([P(box(.5, .34, .26), C.bg), P(box(.1, .36, .28), C.gd, -.24), P(box(.1, .36, .28), C.gd, .24)]), x + l / 2, y); // capacitor
+          if (i === 2) { const led = deco(wE, new T.Mesh(sph(.16), glowM(0xff6b5e)), x + l + .45, y); wE.ticks.push((t, th, run) => { led.material.color.setHex(run && Math.sin(t * 5) > 0 ? 0xff6b5e : 0x7a3a36); }); }
+        }); }
+      // AERO: a contrail of puffs left beside the line by the rocket that carries the axis up
+      { const puffs = [];
+        for (let d = S0 / Uw + .6, i = 0; d < (AX[1] - .7) / Uw; d += .75, i++) puffs.push(deco(wA, new T.Mesh(sph(.16 + (i % 3) * .05, 10), glowM(0xF7F3EC)), d, -.55 - (i % 2) * .22));
+        wA.ticks.push((t, th, run) => puffs.forEach((m, i) => { m.material.opacity = .55 + .35 * Math.sin(t * 1.3 - i * .5) * run; })); }
+      // the Y axis ends in a rocket instead of an arrowhead
+      const rocket = new T.Group(), yr = rods[1];
+      rocket.add(new T.Mesh(merge([P(cyl(.07, .3, 16), C.wh, 0, .15), P(cone(.07, .16, 16), C.r2, 0, .38), P(cyl(.072, .05, 16), C.dk, 0, .22),
+        ...[0, 1, 2].map(i => P(box(.012, .12, .1), C.b1, Math.sin(i * TAU / 3) * .08, .04, Math.cos(i * TAU / 3) * .08, 0, i * TAU / 3)), P(cyl(.045, .05, 12, .06), C.st, 0, -.02)]), VC));
+      const flame = new T.Mesh(cone(.05, .2, 12).rotateX(PI), glowM(0xF2B36B)); flame.position.y = -.14; rocket.add(flame);
+      yr.tip.visible = false; yr.rod.parent.add(rocket);
+
+      const cl = new T.Vector3(), cw = new T.Vector3(), bx = new T.Vector3(), by = new T.Vector3(), bz = new T.Vector3(), mx = new T.Matrix4(), bb = new T.Box3();
+      const scr = v3 => { const v = v3.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+      let clk = 0, lastT = null, lastL = 0;
+      const place = (q, t) => {
         root.updateMatrixWorld(true);
-        // nothing in the words moves until they are fully built; then all three start together
-        const run = a >= .999 ? 1 : 0;
+        // nothing moves until everything is fully built; then all three start together
+        const run = q >= .999 ? 1 : 0;
         if (run && !RM && lastT !== null) clk += Math.min(t - lastT, .1);
         lastT = t;
-        const port = camera.aspect < .8, th = clk * 1.1;
-        const circles = parts.map(([o, r]) => proj(o, r));
-        const placed = [];
+        const th = clk * 1.1;
+        cl.copy(camera.position); asm.worldToLocal(cl);
+        // rocket carries the top of the Y axis; its flame burns while the axis grows
+        const Ly = yr.rod.scale.y; rocket.position.y = Ly + .02;
+        flame.visible = !RM; flame.scale.y = (Ly > lastL + 1e-4 ? 1.2 : .55) * (1 + .25 * Math.sin(t * 40)); lastL = Ly;
         words.forEach(wd => {
-          wd.G.visible = a > 0; if (!wd.G.visible) { wd.cur = null; return; }
+          const a3 = AXV[wd.ax], L = rods[wd.ax].rod.scale.y;
+          // read left to right (or bottom to top on a near-vertical axis): flip the word along its line when the axis points the other way on screen
+          const [ox, oy] = scr(asm.localToWorld(cw.set(0, 0, 0))), [ex, ey] = scr(asm.localToWorld(cw.copy(a3).multiplyScalar(S0 + wd.len)));
+          const dx = ex - ox, dy = ey - oy, sc = dx - .6 * dy, dl = Math.hypot(dx, dy) || 1;
+          if (sc * wd.sg < -.12 * dl) wd.sg = -wd.sg;
+          const sg = wd.sg, mid = S0 + wd.len / 2;
+          // the word plane contains its axis and turns about it to face the camera
+          bz.copy(cl).sub(cw.copy(a3).multiplyScalar(mid)); bz.addScaledVector(a3, -bz.dot(a3)).normalize();
+          bx.copy(a3).multiplyScalar(sg); by.crossVectors(bz, bx);
+          wd.pv.quaternion.setFromRotationMatrix(mx.makeBasis(bx, by, bz));
+          // letters build as the growing tip passes them
+          const a = q >= .999 ? 1 : L <= L0 + .02 ? 0 : clamp((L - S0 - .3) / wd.len / 1.2); // a letter starts just behind the tip
+          wd.G.visible = a > 0; wd.G.userData.rev = sg < 0;
           wd.upd(a, clk, th, run);
-          const pc = proj(wd.part, wd.r);
-          // size of the word on screen at scale 1 (world units = font units * U)
-          vc.set(0, 0, 0); wd.part.getWorldPosition(vc); vb.copy(vc).add({ x: (wd.hw + (port ? 0 : .4)) * U, y: wd.hh * U, z: 0 }).project(camera); vc.project(camera);
-          const big = port ? 1.8 : 1, lw0 = Math.abs(vb.x - vc.x) / 2 * W * big, lh0 = Math.abs(vb.y - vc.y) / 2 * H * big, pref = port ? wd.pp : wd.pd, pl = Math.hypot(...pref);
-          const order = dirs.slice().sort((d1, d2) => Math.hypot(d1[0] - pref[0] / pl, d1[1] - pref[1] / pl) - Math.hypot(d2[0] - pref[0] / pl, d2[1] - pref[1] / pl));
-          order.unshift([pref[0] / pl, pref[1] / pl]);
-          const test = (d, s, slack = 1) => {
-            const lw = lw0 * s, lh = lh0 * s, dist = pc.r + lw * Math.abs(d[0]) + lh * Math.abs(d[1]) + 16;
-            const x = clamp(pc.x + d[0] * dist, lw + 20, W - lw - 20), y = clamp(pc.y + d[1] * dist, lh + 66, H - lh - 20);
-            const R = { l: x - lw, r: x + lw, t: y - lh, b: y + lh };
-            if (circles.some(c => hitCircle(R, { x: c.x, y: c.y, r: c.r * slack })) || placed.some(S => hitRect(R, S))) return null;
-            return { x, y, s, R, d };
-          };
-          // keep the current spot through the model's idle sway; only try a bigger size while the word is still building
-          let best = wd.pick && test(wd.pick.d, wd.pick.s, .85);
-          if (best && best.s < 1 && a < 1) { const up = test(best.d, Math.min(1, best.s + .15)); if (up) best = up; }
-          for (const d of order.slice(0, 3)) { if (best) break; for (const s of [1, .85, .72, .62]) { best = test(d, s); if (best) break; } }
-          for (const s of [1, .85, .72, .6, .5]) { if (best) break; for (const d of order.slice(3, 10)) { best = test(d, s); if (best) break; } }
-          if (!best) { const s = .5, d = order[0]; best = { s, d, ...(() => { const lw = lw0 * s, lh = lh0 * s, dist = pc.r + lw * Math.abs(d[0]) + lh * Math.abs(d[1]) + 16, x = clamp(pc.x + d[0] * dist, lw + 20, W - lw - 20), y = clamp(pc.y + d[1] * dist, lh + 66, H - lh - 20); return { x, y, R: { l: x - lw, r: x + lw, t: y - lh, b: y + lh } }; })() }; }
-          wd.pick = best; placed.push(best.R);
-          const c = wd.cur || (wd.cur = { x: best.x, y: best.y, s: best.s }), e = .14;
-          c.x += (best.x - c.x) * e; c.y += (best.y - c.y) * e; c.s += (best.s - c.s) * e;
-
-          // hover: the word grows a little and becomes a link to its discipline page
           wd.h += ((wd.hov && a > .9 ? 1 : 0) - wd.h) * .18;
-          const g = 1 + .14 * wd.h, hw = lw0 * c.s * g, hh = lh0 * c.s * g;
-          const cx = clamp(c.x, Math.min(hw + 10, W / 2), Math.max(W - hw - 10, W / 2)), cy = clamp(c.y, Math.min(hh + 60, H / 2), Math.max(H - hh - 10, H / 2)); // grow without leaving the screen
-          wd.box = a > .9 ? { l: cx - hw, r: cx + hw, t: cy - hh, b: cy + hh } : null;
-          vc.set(cx / W * 2 - 1, 1 - cy / H * 2, pc.z).unproject(camera);
-          wd.G.position.copy(vc); wd.G.scale.setScalar(U * c.s * (port ? 1.8 : 1) * g);
-          wd.G.rotation.set(-.12 + mouse.y * .3, -.22 + mouse.x * .45, 0);
+          const g = 1 + .14 * wd.h;
+          wd.G.scale.setScalar(Uw * g); wd.G.position.set(sg * mid, (2.3 * g + .25) * Uw, 0);
+          wd.D.scale.set(sg * Uw, Uw, Uw);
+          wd.deco.forEach(o => { const u = L > L0 + .02 ? pop(clamp((L - .1 - o.d) / .35)) : 0; o.m.visible = u > 0; o.m.scale.copy(o.s0).multiplyScalar(Math.max(u, 1e-3)); });
+          // hover box: the word's bounds on screen
+          if (a > .9) {
+            bb.setFromObject(wd.G); let l = 1e9, rr = -1e9, tp = 1e9, bt = -1e9;
+            for (let i = 0; i < 8; i++) { cw.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z); const [x, y] = scr(cw); l = Math.min(l, x); rr = Math.max(rr, x); tp = Math.min(tp, y); bt = Math.max(bt, y); }
+            wd.box = { l, r: rr, t: tp, b: bt };
+          } else wd.box = null;
         });
       };
       place.hit = (x, y) => words.find(w => w.G.visible && w.box && x > w.box.l && x < w.box.r && y > w.box.t && y < w.box.b) || null;
@@ -950,51 +1003,46 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => size()));
     const v = new T.Vector3();
     root.scale.setScalar(1.3);
-    // bounding radius of the assembly, closed and fully exploded
-    const radiusAt = ex => {
-      gearG.position.x = .78 + ex; wingG.position.y = .84 + ex * .85; pcbG.position.z = .68 + ex;
-      asm.position.set(-ex * .45, -ex * .42 - .15, -ex * .45);
-      root.updateMatrixWorld(true);
-      const b = new T.Box3().setFromObject(asm), c = b.getCenter(new T.Vector3());
-      return [b.getSize(new T.Vector3()).length() / 2, c.divideScalar(1.3)];
-    };
-    const [r0, c0] = radiusAt(0), [r1, c1] = radiusAt(1.6);
+    // bounding radius and centre: the bare triad, and the full build with its words
+    // bounds in the assembly's own frame: the bare triad, and the full build with its words
+    place(1); placeLabels(1, 0); root.scale.setScalar(1); root.updateMatrixWorld(true);
+    const bb1 = new T.Box3().setFromObject(asm), bb0 = new T.Box3(new T.Vector3(-.3, -.3, -.3), new T.Vector3(1, 1, 1).multiplyScalar(L0 + .45));
+    root.scale.setScalar(1.3);
+    const bx0 = new T.Box3(), cn = new T.Vector3(), ck = new T.Vector3();
     three = (p, t, fe = 0) => {
-      const q = clamp(p / .62), e = q < .5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2, ex = e * 1.6;
-      gearG.position.x = .78 + ex; wingG.position.y = .84 + ex * .85; pcbG.position.z = .68 + ex;
-      asm.position.set(-ex * .45, -ex * .42 - .15, -ex * .45);
-      const L = [gearG.position.x + .35, wingG.position.y + .4, pcbG.position.z + .4];
-      rods.forEach((r, i) => { r.rod.scale.y = L[i]; r.tip.position.y = L[i] + .1; });
+      const q = clamp(p / .62), e = ease(q);
+      place(e); buildAt(q);
       gear.rotation.x = (RM ? 0 : t * .35) + p * 4;
       anim.forEach(f => f(RM ? .3 : t));
       mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
       root.rotation.x = .42 + mouse.y * .25 + (RM ? 0 : Math.sin(t * .4) * .03);
       if (spin.id === null) { spin.yaw += spin.v; spin.v *= .94; }
-      root.rotation.y = -.72 + spin.yaw + mouse.x * .5 - q * .5 + (RM ? 0 : Math.sin(t * .27) * .06);
-      const la = clamp((p - .47) / .25); // how built the words are
-      if (camera.aspect < .8) {
-        // portrait: size the model to the free band between THREE and AXIS, growing to the whole stage as the words leave
-        const top = band[0] + (band[2] - band[0]) * fe, bot = band[1] + (band[3] - band[1]) * fe;
-        const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-        const ang = Math.min(vf * (bot - top) / H, hf * .96), rad = (r0 + (r1 - r0) * e) * (.82 + .3 * la); // pull back a little to make room for the words
-        camera.position.z = rad / Math.sin(ang / 2);
-        root.position.copy(v.copy(c0).lerp(c1, e).multiplyScalar(1.3).applyEuler(root.rotation)).negate();
+      root.rotation.y = -.78 + spin.yaw + mouse.x * .5 + (RM ? 0 : Math.sin(t * .27) * .06);
+      {
+        // size the model to the free band (portrait: between THREE and AXIS), growing to the whole stage as the title leaves
+        const port = camera.aspect < .8, top = port ? band[0] + (band[2] - band[0]) * fe : 70, bot = port ? band[1] + (band[3] - band[1]) * fe : H - 20;
+        const vf = camera.fov * Math.PI / 180, tv = Math.tan(vf / 2) * (bot - top) / H * .94, th = Math.tan(vf / 2) * camera.aspect * .92;
+        // the camera pulls back just far enough to keep every corner of the growing build inside the band, at any rotation
+        const g = .35 + .65 * e; bx0.min.lerpVectors(bb0.min, bb1.min, g); bx0.max.lerpVectors(bb0.max, bb1.max, g); bx0.getCenter(cn);
+        root.position.set(0, 0, 0); root.updateMatrixWorld(true);
+        const off = v.copy(cn).applyMatrix4(root.matrixWorld).clone(); root.position.copy(off).negate();
+        let z = 0;
+        for (let i = 0; i < 8; i++) {
+          ck.set(i & 1 ? bx0.max.x : bx0.min.x, i & 2 ? bx0.max.y : bx0.min.y, i & 4 ? bx0.max.z : bx0.min.z).applyMatrix4(root.matrixWorld).sub(off);
+          z = Math.max(z, ck.z + Math.abs(ck.x) / th, ck.z + Math.abs(ck.y) / tv);
+        }
+        camera.position.z = z * (port ? .97 : .86); // box corners overstate the real outline
         camera.setViewOffset(W, H, 0, H / 2 - (top + bot) / 2, W, H);
-      } else {
-        // landscape: shift the view so the hub cube sits in the middle of the screen
-        root.position.set(0, 0, 0); if (camera.view) camera.clearViewOffset();
-        root.updateMatrixWorld(true); asm.getWorldPosition(v).project(camera);
-        camera.setViewOffset(W, H, v.x * W / 2, 0, W, H);
       }
-      // words build as the parts travel out
-      placeLabels(la, t);
+      // words are written along the axes as they grow
+      placeLabels(q, t);
       renderer.render(scene, camera);
     };
-  } catch (err) { three = null; }
+  } catch (err) { console.error("HERO", err.message); three = null; }
   if (!three) cv.hidden = true;
 
   // ---------- frame loop ----------
-  const stage = $('.stage'), hdr = $('#hdr'), wa = $('.wm.a'), wb = $('.wm.b');
+  const mini = $('.mini'), stage = $('.stage'), hdr = $('#hdr'), wa = $('.wm.a'), wb = $('.wm.b');
   const t0 = performance.now();
   const frame = now => {
     const t = (now - t0) / 1000, r = hero.getBoundingClientRect();
@@ -1004,6 +1052,8 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       if (three) three(p, t, fe);
       wa.style.transform = `translateY(${-fe * 160}px)`; wb.style.transform = `translateY(${fe * 160}px)`;
       wa.style.opacity = wb.style.opacity = 1 - fe;
+      const mk = clamp((p - .64) / .14), me = mk * mk * (3 - 2 * mk);
+      mini.style.opacity = me; mini.style.transform = `translate(var(--x,0), ${(1 - me) * 40}px)`;
     }
     hdr.classList.toggle('solid', r.bottom < innerHeight + 2);
     const mr = mf.getBoundingClientRect();
