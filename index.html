@@ -55,7 +55,7 @@
 .mini{position:absolute;left:var(--gut);bottom:clamp(40px,7vh,84px);z-index:1;color:#A6A39C;opacity:0;pointer-events:none;will-change:transform,opacity}
 .mini .t{display:block;font-size:clamp(30px,3.4vw,56px);line-height:.9;white-space:nowrap}
 .mini .e{display:block;width:max-content;font:600 clamp(10px,.95vw,15px)/1 var(--wide);text-transform:uppercase;margin-top:.7em;white-space:nowrap}
-@media(max-width:560px){.mini{display:none}} /* phones: the words already fill the screen */
+@media(max-width:560px){.mini{left:50%;--x:-50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));text-align:center}.mini .t{font-size:clamp(26px,8vw,36px)}.mini .e{font-size:10px}} /* phones: centred under the model */
 .manifest{padding-block:clamp(72px,12vw,180px)}
 .manifest #mf{font:500 clamp(26px,3vw,46px)/1.14 var(--wide);font-stretch:100%;letter-spacing:-.025em;margin:0;max-width:20em}
 .duo{display:grid;gap:clamp(40px,6vw,96px)}
@@ -369,7 +369,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
   let three = null;
   if (window.THREE) try {
     const T = THREE;
-    const renderer = new T.WebGLRenderer({ canvas: cv, antialias: !MOB || devicePixelRatio < 2, alpha: true, powerPreference: MOB ? 'low-power' : 'default' });
+    const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: MOB ? 'low-power' : 'default' });
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = MOB ? T.PCFShadowMap : T.PCFSoftShadowMap;
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(26, 1, .1, 100);
@@ -495,7 +495,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       fx: g.children.filter(c => !c.castShadow && !c.isGroup) // airflow, LED and current pulses switch on once the part is complete
     }));
     const buildAt = q => builds.forEach((b, i) => {
-      const k = clamp((q - (.12 + i * .14)) / .42), n = b.pcs.length;
+      const k = clamp((q - (.76 + i * .04)) / .16), n = b.pcs.length; // the end parts build only once the axes are fully out
       b.pcs.forEach((pc, j) => { const u = pop(clamp((k - j / n * .55) / .45)); pc.m.visible = u > 0; pc.m.scale.copy(pc.s0).multiplyScalar(Math.max(u, 1e-3)); });
       b.fx.forEach(m => { m.visible = k >= 1; });
     });
@@ -922,8 +922,22 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       const rocket = new T.Group(), yr = rods[1];
       rocket.add(new T.Mesh(merge([P(cyl(.07, .3, 16), C.wh, 0, .15), P(cone(.07, .16, 16), C.r2, 0, .38), P(cyl(.072, .05, 16), C.dk, 0, .22),
         ...[0, 1, 2].map(i => P(box(.012, .12, .1), C.b1, Math.sin(i * TAU / 3) * .08, .04, Math.cos(i * TAU / 3) * .08, 0, i * TAU / 3)), P(cyl(.045, .05, 12, .06), C.st, 0, -.02)]), VC));
-      const flame = new T.Mesh(cone(.05, .2, 12).rotateX(PI), glowM(0xF2B36B)); flame.position.y = -.14; rocket.add(flame);
+      const flame = new T.Group(); flame.position.y = -.045; rocket.add(flame); // base sits in the nozzle, so it stretches downwards only
+      [[.05, .22, 0xF2836B, .85], [.035, .16, 0xFFB27A, .95], [.02, .1, 0xFFE9B0, 1]].forEach(([rd, h, c, o]) => { const m = new T.Mesh(cone(rd, h, 12).rotateX(PI).translate(0, -h / 2 + .005, 0), glowM(c)); m.material.opacity = o; flame.add(m); });
       yr.tip.visible = false; yr.rod.parent.add(rocket);
+      // MECH: a little car drives out along the X axis, wheels on the rod like a rail
+      const car = new T.Group(), wheels = [];
+      car.add(new T.Mesh(merge([P(box(.44, .09, .22), C.r2, 0, .02), P(box(.22, .08, .19), C.wh, -.03, .1), P(box(.23, .05, .2), C.dk, -.03, .1), P(box(.03, .04, .2), C.cr, .22, .02),
+        P(box(.02, .03, .05), C.gd, .225, .03, .07), P(box(.02, .03, .05), C.gd, .225, .03, -.07), P(box(.02, .03, .2), C.dk, -.225, .01)]), VC));
+      [[.14, .12], [.14, -.12], [-.14, .12], [-.14, -.12]].forEach(([x, z]) => { const w = new T.Mesh(merge([P(cyl(.06, .045, 16), C.dk, 0, 0, 0, HP), P(cyl(.03, .05, 10), C.sl, 0, 0, 0, HP)]), VC); w.position.set(x, -.04, z); car.add(w); wheels.push(w); });
+      rods[0].tip.visible = false; asm.add(car);
+      // EEE: an electrical signal leads the Z axis: a spark with flickering arcs, then pulses run down the line to the board
+      const spark = new T.Group(), core = new T.Mesh(sph(.055, 14), glowM(0xFFF0A8)), halo = new T.Mesh(sph(.11, 14), glowM(0xFFD36B));
+      spark.add(core, halo);
+      const arcs = [...Array(5)].map((_, i) => { const m = new T.Mesh(merge([P(box(.012, .07, .012), C.gd, 0, .04, 0, 0, 0, .5), P(box(.012, .07, .012), C.gd, .015, .1, 0, 0, 0, -.5)]), glowM(0xFFE27A)); m.rotation.set(rr() * TAU, rr() * TAU, rr() * TAU); spark.add(m); return m; });
+      rods[2].tip.visible = false; asm.add(spark);
+      const zp = [0, 1, 2].map(() => { const m = new T.Mesh(sph(.035, 10), glowM(0xFFF0A8)); asm.add(m); return m; });
+      let lastX = 0;
 
       const cl = new T.Vector3(), cw = new T.Vector3(), bx = new T.Vector3(), by = new T.Vector3(), bz = new T.Vector3(), mx = new T.Matrix4(), bb = new T.Box3();
       const scr = v3 => { const v = v3.clone().project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
@@ -938,7 +952,13 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
         cl.copy(camera.position); asm.worldToLocal(cl);
         // rocket carries the top of the Y axis; its flame burns while the axis grows
         const Ly = yr.rod.scale.y; rocket.position.y = Ly + .02;
-        flame.visible = !RM; flame.scale.y = (Ly > lastL + 1e-4 ? 1.2 : .55) * (1 + .25 * Math.sin(t * 40)); lastL = Ly;
+        flame.visible = !RM; flame.scale.y = (Ly > lastL + 1e-4 ? 1.5 : .7) * (1 + .2 * Math.sin(t * 40)); lastL = Ly;
+        const Lx = rods[0].rod.scale.y, Lz = rods[2].rod.scale.y;
+        car.position.set(Lx + .12, .1, 0); wheels.forEach(w => { w.rotation.z = -Lx / .06; }); lastX = Lx;
+        spark.position.set(0, 0, Lz + .08);
+        halo.material.opacity = .25 + .2 * Math.sin(t * 23) * Math.sin(t * 7); halo.scale.setScalar(1 + .15 * Math.sin(t * 17));
+        arcs.forEach((m, i) => { m.visible = !RM && Math.sin(t * (13 + i * 3) + i * 2) > .2; if (m.visible) m.rotation.z += .7; });
+        zp.forEach((m, i) => { const u = (clk * .55 + i / 3) % 1; m.visible = !!run; m.position.set(0, 0, .2 + u * (Lz - .3)); m.material.opacity = Math.sin(u * PI); });
         words.forEach(wd => {
           const a3 = AXV[wd.ax], L = rods[wd.ax].rod.scale.y;
           // read left to right (or bottom to top on a near-vertical axis): flip the word along its line when the axis points the other way on screen
@@ -977,7 +997,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     // drag sideways to spin the model; vertical swipes still scroll the page
     const spin = { yaw: 0, v: 0, id: null, x: 0 };
     cv.addEventListener('pointerdown', e => { spin.id = e.pointerId; spin.x = e.clientX; spin.v = 0; cv.classList.add('drag'); });
-    addEventListener('pointermove', e => { if (e.pointerId !== spin.id) return; const dx = e.clientX - spin.x; spin.x = e.clientX; spin.v = dx * .012; spin.yaw += spin.v; }, { passive: true });
+    addEventListener('pointermove', e => { if (e.pointerId !== spin.id) return; const dx = e.clientX - spin.x; spin.x = e.clientX; spin.v = dx * .006; spin.yaw = Math.max(-.35, Math.min(.35, spin.yaw + spin.v)); }, { passive: true });
     const endSpin = e => { if (e.pointerId === spin.id) { spin.id = null; cv.classList.remove('drag'); } };
     // the AERO / MECH / EEE words are links: they grow under the pointer and a click or tap opens their page
     const wordAt = e => { const b = cv.getBoundingClientRect(); return placeLabels.hit(e.clientX - b.left, e.clientY - b.top); };
@@ -994,10 +1014,11 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     let W = 0, H = 0;
     const size = () => {
       W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); renderer.setSize(W, H, false);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 2.5 : 2)); renderer.setSize(W, H, false);
       camera.aspect = W / H; camera.position.set(0, 0, 17 * Math.max(1, 1.25 / camera.aspect)); camera.updateProjectionMatrix();
       const ie = $('.wm.a'), ib = ie.offsetTop + ie.offsetHeight + 8, at = $('.wm.b').offsetTop;
-      band = [ib + 6, at - 2, 76, H - 24]; // once the words leave, the model can use the whole stage
+      const mb = $('.mini'), mt0 = W <= 560 && mb ? mb.offsetTop - 14 : H - 24;
+      band = [ib + 6, at - 2, 76, mt0]; // once the title leaves, the model can use the stage down to the small title (phones)
     };
     const roGl = new ResizeObserver(size); roGl.observe(cv); size();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => size()));
@@ -1006,9 +1027,11 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     // bounding radius and centre: the bare triad, and the full build with its words
     // bounds in the assembly's own frame: the bare triad, and the full build with its words
     place(1); placeLabels(1, 0); root.scale.setScalar(1); root.updateMatrixWorld(true);
-    const bb1 = new T.Box3().setFromObject(asm), bb0 = new T.Box3(new T.Vector3(-.3, -.3, -.3), new T.Vector3(1, 1, 1).multiplyScalar(L0 + .45));
+    // corners of every piece's own box: a much tighter outline than one box round the lot
+    const hull = [], hb = new T.Box3(), bb1 = new T.Box3();
+    asm.children.forEach(o => { if (!o.isMesh && !o.isGroup) return; hb.setFromObject(o); if (hb.isEmpty()) return; bb1.union(hb); for (let i = 0; i < 8; i++) hull.push(new T.Vector3(i & 1 ? hb.max.x : hb.min.x, i & 2 ? hb.max.y : hb.min.y, i & 4 ? hb.max.z : hb.min.z)); });
     root.scale.setScalar(1.3);
-    const bx0 = new T.Box3(), cn = new T.Vector3(), ck = new T.Vector3();
+    const cn = new T.Vector3(), ck = new T.Vector3(), c1 = bb1.getCenter(new T.Vector3());
     three = (p, t, fe = 0) => {
       const q = clamp(p / .62), e = ease(q);
       place(e); buildAt(q);
@@ -1016,22 +1039,22 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       anim.forEach(f => f(RM ? .3 : t));
       mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
       root.rotation.x = .42 + mouse.y * .25 + (RM ? 0 : Math.sin(t * .4) * .03);
-      if (spin.id === null) { spin.yaw += spin.v; spin.v *= .94; }
-      root.rotation.y = -.78 + spin.yaw + mouse.x * .5 + (RM ? 0 : Math.sin(t * .27) * .06);
+      if (spin.id === null) { spin.yaw = Math.max(-.35, Math.min(.35, spin.yaw + spin.v)) * .97; spin.v *= .85; } // only a little either side of face-on, easing back when let go
+      root.rotation.y = -.78 + spin.yaw + mouse.x * .3 + (RM ? 0 : Math.sin(t * .27) * .06);
       {
         // size the model to the free band (portrait: between THREE and AXIS), growing to the whole stage as the title leaves
         const port = camera.aspect < .8, top = port ? band[0] + (band[2] - band[0]) * fe : 70, bot = port ? band[1] + (band[3] - band[1]) * fe : H - 20;
-        const vf = camera.fov * Math.PI / 180, tv = Math.tan(vf / 2) * (bot - top) / H * .94, th = Math.tan(vf / 2) * camera.aspect * .92;
+        const vf = camera.fov * Math.PI / 180, tv = Math.tan(vf / 2) * (bot - top) / H * .94, th = Math.tan(vf / 2) * camera.aspect * (port ? .93 : .92);
         // the camera pulls back just far enough to keep every corner of the growing build inside the band, at any rotation
-        const g = .35 + .65 * e; bx0.min.lerpVectors(bb0.min, bb1.min, g); bx0.max.lerpVectors(bb0.max, bb1.max, g); bx0.getCenter(cn);
+        const g = .35 + .65 * e; cn.copy(c1).multiplyScalar(g); // the build grows out from the origin
         root.position.set(0, 0, 0); root.updateMatrixWorld(true);
         const off = v.copy(cn).applyMatrix4(root.matrixWorld).clone(); root.position.copy(off).negate();
         let z = 0;
-        for (let i = 0; i < 8; i++) {
-          ck.set(i & 1 ? bx0.max.x : bx0.min.x, i & 2 ? bx0.max.y : bx0.min.y, i & 4 ? bx0.max.z : bx0.min.z).applyMatrix4(root.matrixWorld).sub(off);
+        for (const h of hull) {
+          ck.copy(h).multiplyScalar(g).applyMatrix4(root.matrixWorld).sub(off);
           z = Math.max(z, ck.z + Math.abs(ck.x) / th, ck.z + Math.abs(ck.y) / tv);
         }
-        camera.position.z = z * (port ? .97 : .86); // box corners overstate the real outline
+        camera.position.z = z * (port ? 1 : .92); // box corners overstate the real outline
         camera.setViewOffset(W, H, 0, H / 2 - (top + bot) / 2, W, H);
       }
       // words are written along the axes as they grow
