@@ -541,9 +541,10 @@ footer{padding-top:20px;overflow:hidden}
           const ks = items.map(i => i.key), lo = Math.min(...ks), hi = Math.max(...ks);
           items.forEach(i => { i.k = (i.key - lo) / (hi - lo || 1); });
         };
-        const upd = (a, t, th) => {
+        // t and th come from a clock that only runs once the words are fully built; run is 1 from then on
+        const upd = (a, t, th, run) => {
           items.forEach(i => { const k = back(clamp((a * 1.35 - i.k) / .35)); i.m.visible = k > 0; i.m.scale.copy(i.s0).multiplyScalar(Math.max(k, 1e-3)); });
-          ticks.forEach(f => f(t, th, a));
+          ticks.forEach(f => f(t, th, run));
         };
         return { G, add, ticks, done, upd, at, hw: w / 2 + .9, hh: 2.9 };
       };
@@ -564,7 +565,7 @@ footer{padding-top:20px;overflow:hidden}
         return new T.Mesh(gearGeo[key], VC);
       };
       const mkMech = () => {
-        const W1 = Word(4, 1.2), { add, ticks } = W1;
+        const W1 = Word(4, 1.7), { add, ticks } = W1;
         const spin = (m, nd) => ticks.push((t, th) => { m.rotation.z = nd.k * th + nd.c; });
         const tones = [C.r1, C.r2, C.r3];
         let tone = 0;
@@ -619,68 +620,79 @@ footer{padding-top:20px;overflow:hidden}
           ticks.push((t, th) => { const s0 = (a.k * th + a.c) * r; links.forEach((m, i) => { const [px, py, ro] = pt(s0 + i / n * per); m.position.x = px; m.position.y = py - 2; m.rotation.z = ro; }); });
           return b;
         };
-        // crank, connecting rod and piston running in a guide along (x,y); a return spring squeezes as the piston moves
-        const crank = (a, x, y, z = .45) => {
-          const L = Math.hypot(x - a.x, y - a.y), ang = Math.atan2(y - a.y, x - a.x), rc = .32, lr = 1.0;
-          const disc = add(merge([P(cyl(.42, .12, 28), C.cr, 0, 0, 0, HP), P(cyl(.07, .26), C.st, rc, 0, .1, HP), P(cyl(.1, .14), C.st, 0, 0, .04, HP)]), a.x, a.y, z);
-          const guide = add(merge([P(box(L - lr - rc + .2, .07, .2), C.st, 0, .29, 0), P(box(L - lr - rc + .2, .07, .2), C.st, 0, -.29, 0), P(box(.12, .66, .24), C.r2, (L - lr - rc + .2) / 2, 0, 0)]), a.x + Math.cos(ang) * (lr + rc + L) / 2 - Math.cos(ang) * .1, a.y + Math.sin(ang) * (lr + rc + L) / 2 - Math.sin(ang) * .1, z - .05, ang);
-          const rod = add(merge([P(box(lr, .1, .06), C.sl, lr / 2, 0, 0), P(cyl(.08, .1), C.sl, 0, 0, 0, HP), P(cyl(.08, .1), C.sl, lr, 0, 0, HP)]), a.x, a.y, z + .12);
-          const pis = add(merge([P(box(.34, .46, .24), C.r1), P(box(.06, .48, .26), C.r2, .1, 0, 0), P(box(.06, .48, .26), C.r2, -.1, 0, 0)]), a.x, a.y, z);
-          const spr = add(merge([P(new T.TubeGeometry(new Helix(5, .16, 1), 70, .025, 5), C.st)]), a.x, a.y, z);
-          const endX = L - .06;
-          ticks.push((t, th) => {
-            const f = a.k * th + a.c, sx = rc * Math.cos(f), sy = rc * Math.sin(f), xp = sx + Math.sqrt(lr * lr - sy * sy);
-            disc.rotation.z = f + ang;
-            const cx = Math.cos(ang), cy = Math.sin(ang);
-            rod.position.set(a.x + cx * sx - cy * sy, a.y + sx * cy + sy * cx - 2, z + .12); rod.rotation.z = ang + Math.atan2(-sy, xp - sx);
-            pis.position.set(a.x + cx * (xp + .17), a.y + cy * (xp + .17) - 2, z); pis.rotation.z = ang;
-            const s0 = xp + .34; spr.position.set(a.x + cx * s0, a.y + cy * s0 - 2, z); spr.rotation.z = ang; spr.scale.x = Math.max(.05, endX - s0);
-          });
-        };
         const wheel = (nd, z = .45) => { const m = add(merge([P(tor(.5, .16, 32, 10), C.ty), P(cyl(.4, .1, 28), C.cr, 0, 0, 0, HP), ...[0, 1, 2, 3, 4].map(k2 => P(box(.34, .07, .06), C.r2, Math.cos(k2 * 1.2566) * .2, Math.sin(k2 * 1.2566) * .2, .06, 0, 0, k2 * 1.2566)), P(cyl(.1, .2), C.st, 0, 0, .04, HP), ...[...Array(12)].map((_, k2) => P(box(.06, .06, .3), C.dk, Math.cos(k2 * PI / 6) * .64, Math.sin(k2 * PI / 6) * .64, 0, 0, 0, k2 * PI / 6))]), nd.x, nd.y, z); spin(m, nd); };
-        const flywheel = (nd, z = .45) => { const m = add(merge([P(ext((() => { const s = new T.Shape(); s.absarc(0, 0, .62, 0, TAU, false); s.holes.push(circ(.48, true)); return s; })(), .24), C.st), ...[0, 1, 2, 3, 4, 5].map(k2 => P(box(.46, .07, .08), C.sl, Math.cos(k2 * PI / 3) * .25, Math.sin(k2 * PI / 3) * .25, 0, 0, 0, k2 * PI / 3)), P(cyl(.1, .2), C.r2, 0, 0, 0, HP), P(box(.06, .1, .26), C.r2, .55, 0, 0)]), nd.x, nd.y, z); spin(m, nd); };
-        // epicyclic set: sun on the shaft, three planets walking round a fixed ring, carrier turning slower
-        const planetary = (nd, z = .42) => {
-          const m = .035, ns = 10, np = 7, nr = ns + 2 * np, rs = ns * m, rp = np * m, rR = nr * m, cr = rs + rp;
-          const ringS = new T.Shape(); ringS.absarc(0, 0, rR + .16, 0, TAU, false);
-          const hole = new T.Path(), w = PI / nr; for (let i = 0; i < nr; i++) { const q = i / nr * TAU; [[-w * .62, rR + .06], [-w * .34, rR - .055], [w * .34, rR - .055], [w * .62, rR + .06]].forEach(([o, rad], j) => { const px = rad * Math.cos(q + o), py = rad * Math.sin(q + o); i + j ? hole.lineTo(px, py) : hole.moveTo(px, py); }); }
-          ringS.holes.push(hole);
-          add(merge([P(ext(ringS, .18, .012), C.r2)]), nd.x, nd.y, z);
-          const smallGear = (n, col) => { const s = new T.Shape(), ww = PI / n, r = n * m; for (let i = 0; i < n; i++) { const q = i / n * TAU; [[-ww * .62, r - .06], [-ww * .34, r + .055], [ww * .34, r + .055], [ww * .62, r - .06]].forEach(([o, rad], j) => { const px = rad * Math.cos(q + o), py = rad * Math.sin(q + o); i + j ? s.lineTo(px, py) : s.moveTo(px, py); }); } s.holes.push(circ(.04, true)); return merge([P(ext(s, .16, .01), col), P(cyl(.06, .2), C.st, 0, 0, 0, HP)]); };
-          const sun = add(new T.Mesh(smallGear(ns, C.r1), VC), nd.x, nd.y, z); spin(sun, nd);
-          const pg = smallGear(np, C.r3), planets = [0, 1, 2].map(() => add(new T.Mesh(pg, VC), nd.x, nd.y, z));
-          const carrier = add(merge([...[0, 1, 2].map(k2 => P(box(cr, .1, .05), C.sl, Math.cos(k2 * 2.094) * cr / 2, Math.sin(k2 * 2.094) * cr / 2, .13, 0, 0, k2 * 2.094)), P(cyl(.09, .08), C.st, 0, 0, .14, HP)]), nd.x, nd.y, z);
-          ticks.push((t, th) => {
-            const fs = nd.k * th + nd.c, fc = fs * ns / (ns + nr);
-            carrier.rotation.z = fc;
-            planets.forEach((pm, i) => { const q = fc + i * 2.094; pm.position.x = nd.x + Math.cos(q) * cr; pm.position.y = nd.y + Math.sin(q) * cr - 2; pm.rotation.z = fc - (fs - fc) * ns / np + PI / np; });
-          });
-        };
         // DC motor bolted behind the first gear, with its leads
         const motor = (nd) => add(merge([P(cyl(.5, .9, 28), C.ty, 0, 0, -.62, HP), P(cyl(.52, .1, 28), C.st, 0, 0, -.18, HP), P(cyl(.52, .1, 28), C.st, 0, 0, -1.04, HP), P(box(1.25, .14, .12), C.st, 0, -.45, -.2), P(box(1.25, .14, .12), C.st, 0, .45, -.2),
           ...[0, 1, 2, 3, 4, 5, 6, 7].map(k2 => P(box(.04, .12, .5), C.dk, Math.cos(k2 * PI / 4) * .5, Math.sin(k2 * PI / 4) * .5, -.7, 0, 0, k2 * PI / 4)), P(box(.1, .08, .14), C.r2, -.2, -.52, -1.0), P(box(.1, .08, .14), C.dk, .2, -.52, -1.0)]), nd.x, nd.y, 0, 0, -9);
 
-        // ---- M: motor -> gears up the left leg -> two timing belts make the V -> gears down the right leg -> output gear
-        let x0 = W1.at(0);
-        const src = gear({ x: x0, y: 0, k: 1, c: 0 }, 10); motor(src);
-        const n1 = train(src, x0, 4), n2 = loop(n1, x0 + 1.5, 1.9, 'belt'), n3 = loop(n2, x0 + 3, 4, 'belt', .52);
-        const mOut = train(gear(n3, 9), x0 + 3, 0, 12);
-        // ---- E: driven from M along the baseline -> gears up the spine; crank and piston on the middle arm; chain to a flywheel on top
-        x0 = W1.at(1);
-        const eIn = meshNext(mOut, 12, 0);
-        const eMid = train(eIn, x0, 2, 10); crank(eMid, x0 + 2.4, 2);
-        const eTop = train(eMid, x0, 4); flywheel(loop(eTop, x0 + 3, 4, 'chain'));
-        const eOut = train(eIn, x0 + 3, 0, 12);
-        // ---- C: belt up the spine, gears across the top into an epicyclic set, gears along the bottom to H
-        x0 = W1.at(2);
-        const cIn = meshNext(eOut, 12, 0);
-        const cTop = gear(loop(cIn, x0, 4, 'belt'), 11); planetary(train(cTop, x0 + 3, 4, 12));
-        const cOut = train(cIn, x0 + 3, 0, 12);
-        // ---- H: gears up the left leg to a wheel, chain across the bar, gears up to a wheel, crank and piston down the right leg
+        // parts are built in letter coordinates (x 0..3, y 0..4); ord sets when each one pops in during the build sweep
+        const part = (parts, x0, ord, z = 0) => add(merge(parts), x0, 0, z, 0, x0 + ord);
+        const group = (x0, x, y, z, ord) => { const g = new T.Group(); add(g, x0 + x, y, z, 0, x0 + ord); return g; };
+
+        // ---- M: FDM 3D printer. uprights with stepper-driven lead screws, the V is the GT2 belt carrying the hotend, a part grows layer by layer on the bed
+        let x0 = W1.at(0); const xM = x0; // ticks run later, after x0 has moved on
+        part([0, 3].flatMap(x => [P(box(.32, 4.1, .32), C.sl, x, 2.15, -.12), P(box(.06, 4.1, .34), C.st, x, 2.15, -.12), P(box(.62, .58, .58), C.dk, x, .05, -.12), P(box(.64, .08, .6), C.st, x, .36, -.12), P(box(.64, .08, .6), C.st, x, -.25, -.12)]), xM, 0);
+        const screws = [.36, 2.64].map(x => { const g = group(xM, x, 0, .05, x); g.add(new T.Mesh(merge([P(new T.TubeGeometry(new Helix(26, .07, 3.2), 160, .022, 5), C.st), P(cyl(.05, 3.2, 10), C.sl, 1.6, 0, 0, 0, 0, XR)]).rotateZ(HP).translate(0, .45, 0), VC)); return g.children[0]; });
+        const mA = loop({ x: xM, y: 4, k: 1, c: 0 }, xM + 1.5, 1.95, 'belt', .3); loop(mA, xM + 3, 4, 'belt', .42);
+        const head = group(xM, 1.5, 1.95, .62, 1.5);
+        head.add(new T.Mesh(merge([P(box(.7, .5, .3), C.r2, 0, 0, 0), ...[0, 1, 2, 3, 4].map(i => P(box(.5, .04, .32), C.sl, 0, -.32 - i * .07, 0)), P(box(.42, .22, .26), C.sl, 0, -.75, 0), P(cyl(.09, .18, 12), C.gd, 0, -.95, 0), P(cone(.07, .14, 12), C.gd, 0, -1.1, 0, PI),
+          P(box(.36, .36, .1), C.dk, .48, -.4, .02), P(cyl(.13, .02, 18), C.ty, .48, -.4, .08, HP), P(box(.3, .1, .5), C.dk, 0, .3, 0)]), VC));
+        part([P(box(1.9, .1, .9), C.dk, 1.5, .55, 0), P(box(1.96, .05, .92), C.st, 1.5, .48, 0), P(box(.08, .5, .08), C.st, .7, .25, 0), P(box(.08, .5, .08), C.st, 2.3, .25, 0)], xM, 1.4);
+        const layers = [...Array(9)].map((_, i) => add(new T.Mesh(merge([P(cyl(.3 - Math.sin(i / 8 * PI) * .08, .065, 18), i % 2 ? C.r1 : C.r3)]), VC), xM + 1.5, .64 + i * .066, 0, 0, -1));
+        ticks.push((t, th, run) => {
+          screws.forEach(s => { s.rotation.y = th * 3; });
+          const n = run ? Math.min(9, Math.floor((t * 1.6) % 13)) : 0;
+          layers.forEach((l, i) => { l.visible = i < n; });
+          head.position.x = xM + 1.5 + Math.sin(t * 5) * .22 * run;
+        });
+
+        // ---- E: inline-three engine on its side. the stem is the crankshaft, each bar a cylinder with piston, rod, valves and a spark plug that fires at top dead centre
+        x0 = W1.at(1); const xE = x0;
+        part([P(cyl(.13, 4.6, 14), C.st, 0, 2, 0), ...[-.3, 1, 3, 4.3].map(y => P(box(.5, .22, .5), C.r2, 0, y, -.15))], xE, 0);
+        const rc = .34, lr = 1.2;
+        const cyls = [4, 2, 0].map((y, i) => {
+          const ph = i * TAU / 3;
+          const throwG = group(xE, 0, y, 0, .2);
+          throwG.add(new T.Mesh(merge([P(box(rc + .2, .07, .36), C.st, rc / 2, .14, 0), P(box(rc + .2, .07, .36), C.st, rc / 2, -.14, 0), P(cyl(.09, .36, 12), C.sl, rc, 0, 0),
+            P(new T.CylinderGeometry(.42, .42, .07, 20, 1, false, PI / 2, PI), C.r3, 0, .19, 0), P(new T.CylinderGeometry(.42, .42, .07, 20, 1, false, PI / 2, PI), C.r3, 0, -.19, 0)]), VC));
+          add(merge([P(box(1.62, .8, .06), C.r3, 2.0, 0, -.26), P(box(1.6, .09, .5), C.r2, 2.0, .36, 0), P(box(1.6, .09, .5), C.r2, 2.0, -.36, 0), P(box(.36, .82, .54), C.r2, 2.95, 0, 0), P(box(.1, .82, .5), C.r3, 2.75, 0, 0),
+            P(cyl(.06, .3, 10), C.cr, 3.2, 0, 0, 0, 0, XR), P(cyl(.04, .18, 8), C.st, 3.4, 0, 0, 0, 0, XR), P(cyl(.04, .3, 8), C.sl, 2.95, .5, 0), P(cyl(.04, .3, 8), C.sl, 2.95, -.5, 0), P(cyl(.07, .05, 10), C.st, 2.95, .66, 0), P(cyl(.07, .05, 10), C.st, 2.95, -.66, 0)]), xE, y, 0, 0, xE + 2);
+          const rod = group(xE, 0, y, 0, 1);
+          rod.add(new T.Mesh(merge([P(box(lr, .09, .1), C.sl, lr / 2, 0, 0), P(cyl(.1, .12, 12), C.sl, 0, 0, 0), P(cyl(.07, .12, 12), C.sl, lr, 0, 0)]), VC));
+          const pis = group(xE, 1.5, y, 0, 1.6);
+          pis.add(new T.Mesh(merge([P(box(.44, .6, .42), C.sl, .22, 0, 0), ...[.08, .16].map(x => P(box(.03, .62, .44), C.st, .3 + x, 0, 0))]), VC));
+          const fire = add(new T.Mesh(box(.3, .6, .38), glowM(0xFFB27A)), xE + 2.6, y, 0, 0, -1);
+          return { throwG, rod, pis, fire, ph, y };
+        });
+        ticks.push((t, th, run) => cyls.forEach(c => {
+          const f = th * 2.2 + c.ph, px = rc * Math.cos(f), pz = -rc * Math.sin(f), xp = px + Math.sqrt(lr * lr - pz * pz);
+          c.throwG.rotation.y = f;
+          c.rod.position.set(xE + px, c.y - 2, pz); c.rod.rotation.y = Math.asin(pz / lr);
+          c.pis.position.x = xE + xp; c.pis.position.z = 0;
+          c.fire.material.opacity = run ? Math.max(0, Math.cos(f)) ** 12 : 0; c.fire.position.x = xE + xp + .44 + (2.77 - xp - .44) / 2; c.fire.scale.x = Math.max(.05, (2.77 - xp - .44) / .3);
+        }));
+
+        // ---- C: CNC milling machine. column is the stem, the head and spindle are the top bar, the moving table and vise the bottom bar; chips fly while it cuts
+        x0 = W1.at(2); const xC = x0;
+        part([P(box(.8, 4.2, .8), C.r2, 0, 2.1, -.1), P(box(.06, 3.6, .82), C.r3, .3, 2.1, -.1), P(box(1.2, .35, 1.0), C.r3, .15, -.05, -.1),
+          P(box(2.4, .5, .7), C.r2, 1.1, 3.95, 0), P(box(.9, .9, .72), C.r3, 1.85, 3.5, 0), P(cyl(.3, .6, 20), C.dk, 1.85, 4.45, 0), ...[0, 1, 2, 3].map(i => P(box(.62, .03, .62), C.st, 1.85, 4.25 + i * .12, 0)), P(cyl(.18, .4, 16), C.sl, 1.85, 2.85, 0)], xC, 0);
+        const spindle = group(xC, 1.85, 2.6, 0, 1.9);
+        spindle.add(new T.Mesh(merge([P(cone(.15, .22, 16), C.st, 0, -.05, 0, PI), P(cyl(.07, .5, 12), C.st, 0, -.4, 0), P(new T.TubeGeometry(new Helix(4, .07, .5), 60, .02, 4), C.sl, 0, -.65, 0, 0, 0, HP)]), VC));
+        part([P(box(2.9, .28, .9), C.r3, 1.4, .1, 0), P(box(2.9, .04, .92), C.st, 1.4, .26, 0)], xC, 1);
+        const table = group(xC, 0, 0, 0, 1.2);
+        table.add(new T.Mesh(merge([P(box(2.4, .18, .8), C.sl, 1.7, .36, 0), ...[0, 1, 2].map(i => P(box(2.4, .02, .06), C.st, 1.7, .46, -.25 + i * .25)), P(box(.8, .34, .5), C.dk, 1.85, .62, 0), P(box(.1, .44, .52), C.st, 1.5, .68, 0), P(box(.1, .44, .52), C.st, 2.2, .68, 0), P(box(.58, .3, .4), C.cr, 1.85, .94, 0)]), VC));
+        const chips = [...Array(10)].map((_, i) => ({ m: add(new T.Mesh(box(.06, .03, .03), M(i % 2 ? C.cu : C.sl)), xC + 1.85, 1.1, 0, 0, -1), ph: i / 10, v: rr() - .5 }));
+        ticks.push((t, th, run) => {
+          spindle.rotation.y = th * 14; spindle.position.y = 2.6 - 2 - (run ? .32 + Math.sin(t * 1.2) * .06 : 0);
+          table.position.x = xC + Math.sin(t * .9) * .3 * run;
+          chips.forEach(c => { const u = (t * 1.4 + c.ph) % 1; c.m.visible = !!run; c.m.position.set(xC + 1.85 + c.v * 1.6 * u, 1.15 + u * .9 - u * u * 1.3 - 2, .3); c.m.rotation.z = t * 9 + c.ph * 6; });
+        });
+
+        // ---- H: drivetrain. a motor at the centre drives gear trains up and down the left leg, a chain carries drive across the bar, and four wheels turn together
         x0 = W1.at(3);
-        const hIn = meshNext(cOut, 12, 0);
-        const hMid = train(hIn, x0, 2, 10); wheel(train(hMid, x0, 4, 9));
-        const hR = gear(loop(hMid, x0 + 3, 2, 'chain', .62), 10); wheel(train(hR, x0 + 3, 4, 9)); crank(hR, x0 + 3, -.05, .9);
+        const hS = gear({ x: x0, y: 2, k: 1, c: 0 }, 10); motor(hS);
+        wheel(train(hS, x0, 4, 9)); wheel(train(hS, x0, 0, 9));
+        const hR = gear(loop(hS, x0 + 3, 2, 'chain', .32), 10); wheel(train(hR, x0 + 3, 4, 9)); wheel(train(hR, x0 + 3, 0, 9));
         W1.done();
         return W1;
       };
@@ -717,40 +729,40 @@ footer{padding-top:20px;overflow:hidden}
           parts.push(P(box(.34, .4, .34), C.cr, ax + .12, 0, 0), P(box(.1, .2, .36), C.dk, ax + .3, 0, 0));
           add(merge(parts), 0, y, .1); }
 
-        // ---- E: canard jet as a half model seen from above: fuselage, canard, main wing with engine, tailplane; surfaces work, tip vortices trail
-        x0 = W1.at(1);
-        { add(merge([P(cyl(.4, 4.0, 28), C.wh, 0, 1.9, 0), P(cone(.4, .8, 28), C.wh, 0, 4.3, 0), P(dome(.24), C.bp, 0, 3.6, .3, 0, 0, 0, 1, 2.2, 1), P(cone(.4, .5, 28), C.wh, 0, -.35, 0, PI),
-            ...[...Array(9)].map((_, i) => P(sph(.04, 8), C.dk, .32, .6 + i * .3, .22)), P(box(.06, 1.0, .5), C.b3, 0, .25, .5)]), x0, 0, 0);
-          const surf = (y, len, cr0, cr1, sweep, col) => { // wing planform: leading edge at +y (flight direction)
-            const sh = poly([[0, cr0 * .45], [len, cr1 * .45 - sweep], [len, -cr1 * .55 - sweep], [0, -cr0 * .55]]);
-            add(merge([P(ext(sh, .1, .02), col)]), x0 + .3, y, 0);
-            const flap = add(merge([P(box(len * .55, .14, .06), C.b3, len * .55 / 2, -.07, 0)]), x0 + .3 + len * .38, y - cr1 * .55 - sweep * .55, .02);
-            return { flap, tip: [x0 + .3 + len, y - sweep] };
-          };
-          const cn = surf(4, 2.6, .7, .4, .25, C.cr), mw = surf(2, 2.1, 1.0, .5, .35, C.cr), tp = surf(0, 2.6, .75, .4, .25, C.cr);
-          add(merge([P(cyl(.2, 1.0, 20), C.sl, 0, 0, 0), P(cyl(.16, .04, 20), C.dk, 0, .5, .02), P(cone(.12, .25, 14), C.st, 0, -.6, 0, PI), P(box(.08, .5, .08), C.st, -.12, .1, .12)]), x0 + 1.25, 2.3, .22);
-          ticks.push(t => { [cn, mw, tp].forEach((s, i) => { s.flap.rotation.x = Math.sin(t * 1.3 + i * 1.7) * .7; }); });
-          const vort = [];
-          [cn, mw, tp].forEach(s => { for (let i = 0; i < 5; i++) vort.push({ m: add(new T.Mesh(sph(.05, 8), glowM(0xBFD3E6)), s.tip[0], s.tip[1], 0, 0, 99), tip: s.tip, ph: i / 5 }); });
-          ticks.push((t, th, a) => vort.forEach(v => { const u = (t * .5 + v.ph) % 1, q = u * 14; v.m.position.set(v.tip[0] + .08 + Math.cos(q) * .1, v.tip[1] - u * 1.4 - 2, Math.sin(q) * .1); v.m.material.opacity = (1 - u) * .9 * (a > .95 ? 1 : 0); })); }
+        // ---- E: heavy launcher on the pad. core stage and two side boosters form the stem; the bars are the tower's service arms (vent hood, intertank umbilical, tail mast), venting while it's fuelled
+        x0 = W1.at(1); const xE = x0;
+        { add(merge([P(cyl(.36, 3.3, 26), C.wh, 0, 1.55, 0), P(cyl(.365, .1, 26), C.b1, 0, .9, 0), P(cyl(.365, .1, 26), C.b1, 0, 2.5, 0), P(cyl(.37, .16, 26), C.dk, 0, 3.15, 0), P(cyl(.33, .55, 26), C.wh, 0, 3.5, 0), P(cyl(.36, .3, 26, .33), C.cr, 0, 3.92, 0), P(cone(.36, .7, 26), C.cr, 0, 4.42, 0),
+            P(box(.02, 1.6, .02), C.b1, .2, 1.8, .3), ...[-1, 1].flatMap(sd => [P(cyl(.17, 2.4, 18), C.wh, sd * .54, 1.0, 0), P(cone(.17, .45, 18), C.wh, sd * .54, 2.42, 0), P(cyl(.175, .08, 18), C.r2, sd * .54, 1.9, 0), P(cone(.14, .22, 14), C.st, sd * .54, -.3, 0, 0, 0, PI)]),
+            P(cone(.22, .28, 16), C.st, 0, -.22, 0, 0, 0, PI)]), xE, 0, 0, 0, xE);
+          const arm = (y, len) => { const parts = [], a0 = .78, a1 = 3; [-.13, .13].forEach(o => parts.push(P(box(a1 - a0, .06, .06), C.st, (a0 + a1) / 2, o, 0)));
+            const nb = 7; for (let i = 0; i < nb; i++) { const s0 = a0 + i / nb * (a1 - a0), s1 = a0 + (i + 1) / nb * (a1 - a0); parts.push(P(box(Math.hypot(s1 - s0, .26), .035, .035), C.sl, (s0 + s1) / 2, 0, 0, 0, 0, (i % 2 ? 1 : -1) * Math.atan2(.26, s1 - s0)), P(box(.035, .28, .035), C.sl, s0, 0, 0)); }
+            parts.push(P(box(.3, .44, .4), C.cr, a0 + .05, 0, 0), P(cyl(.04, len, 8), C.dk, a0 + len / 2, -.2, .1, 0, 0, XR));
+            add(merge(parts), xE, y, -.05, 0, xE + 1.5); };
+          arm(4, .9); arm(2, 1.4); arm(0, 1.6);
+          const vents = [...Array(8)].map((_, i) => ({ m: add(new T.Mesh(sph(.16, 10), glowM(0xF3EFE8)), xE + .6, i % 2 ? 4 : 2, .2, 0, 99), ph: i / 8, y: i % 2 ? 4 : 2 }));
+          ticks.push((t, th, run) => vents.forEach(v => { const u = (t * .5 + v.ph) % 1; v.m.visible = !!run; v.m.position.set(xE + .55 + u * .5, v.y + .25 + u * .7 - 2, .25); v.m.scale.setScalar(.4 + u * 1.3); v.m.material.opacity = .75 * (1 - u); })); }
 
-        // ---- R: satellite. stem = solar array tracking the sun, bowl = gold-foil bus frame with thrusters, leg = boom with a dish beaming to the drone
-        x0 = W1.at(2);
+        // ---- R: space station. the stem is a sun-tracking solar array, the bowl is a ring of pressurised modules and nodes, the leg is a robotic arm at work
+        x0 = W1.at(2); const xR = x0;
         { const arr = new T.Group(), cells = [];
           for (let i = 0; i < 6; i++) cells.push(P(box(.66, .58, .05), C.bp, 0, .35 + i * .64, 0), P(box(.66, .02, .055), C.sl, 0, .35 + i * .64, .001), P(box(.02, .58, .055), C.sl, 0, .35 + i * .64, .001));
           cells.push(P(box(.05, 4, .07), C.sl, -.36, 1.95, 0), P(box(.05, 4, .07), C.sl, .36, 1.95, 0));
-          arr.add(new T.Mesh(merge(cells), VC)); add(arr, x0, 0, 0);
-          ticks.push(t => { arr.rotation.y = Math.sin(t * .35) * .55; });
-          const beam = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay); return P(box(L + .5, .5, .4), C.au, (ax + bx) / 2, (ay + by) / 2, -.05, 0, 0, Math.atan2(by - ay, bx - ax)); };
-          add(merge([beam(.3, 3.75, 3, 3.75), beam(2.75, 3.75, 2.75, 2.25), beam(3, 2.25, .3, 2.25), P(box(.08, .52, .44), C.dk, 1.6, 3.75, -.04), P(box(.08, .52, .44), C.dk, 1.6, 2.25, -.04),
-            P(cone(.12, .22, 12), C.st, 3.1, 4.05, 0, 0, 0, -.8), P(cone(.12, .22, 12), C.st, 3.1, 1.95, 0, 0, 0, -2.4), P(cyl(.12, .22, 14), C.dk, 1.6, 3.0, .1, HP), P(box(.3, .3, .2), C.sl, 1.6, 3, -.02)]), x0, 0, 0);
-          const puffs = [[3.25, 4.2, .7], [3.25, 1.8, -.7]].map(([px, py, dy]) => ({ m: add(new T.Mesh(sph(.09, 8), glowM(0xffffff)), x0 + px, py, .05, 0, 99), px, py, dy }));
-          ticks.push((t, th, a) => puffs.forEach((p, i) => { const u = ((t * .6 + i * .5) % 1.6); p.m.visible = u < .5 && a > .95; p.m.position.set(x0 + p.px + u * .5, p.py + p.dy * u - 2, .05); p.m.scale.setScalar(.5 + u * 2); p.m.material.opacity = 1 - u * 2; }));
-          const { ang } = along(1.4, 2, 3, 0);
-          add(merge([P(cyl(.06, 2.4), C.sl, 0, 0, 0, 0, 0, XR), ...[0, 1, 2, 3].map(k2 => P(box(.05, .2, .2), C.st, -1 + k2 * .6, 0, 0))]), x0 + 1.4 + Math.cos(ang) * 1.2, 2 + Math.sin(ang) * 1.2 - .05, -.05, ang);
-          add(merge([P(dome(.62, 1.05), C.cr, 0, 0, 0, 0, 0, 0, 1, .35, 1), P(cyl(.04, .5), C.st, 0, .25, 0), P(cone(.08, .14, 10), C.dk, 0, .52, 0, PI)]), x0 + 3.05, -.05, .1, ang - HP + PI);
-          const rings = [0, 1, 2].map(i => ({ m: add(new T.Mesh(tor(.3, .025, 28, 5), glowM(0x9CC0E0)), x0 + 3.3, 0, .1, 0, 99), ph: i / 3 }));
-          ticks.push((t, th, a) => rings.forEach(r => { const u = (t * .45 + r.ph) % 1; r.m.position.set(x0 + 3.35 + u * 1.2, -2.05 + u * .9, .1); r.m.rotation.y = HP * .8; r.m.scale.setScalar(.6 + u * 1.4); r.m.material.opacity = (1 - u) * .8 * (a > .95 ? 1 : 0); })); }
+          arr.add(new T.Mesh(merge(cells), VC)); add(arr, xR, 0, 0);
+          ticks.push((t, th, run) => { arr.rotation.y = Math.sin(t * .35) * .55; });
+          const mod = (ax, ay, bx, by, r) => { const L = Math.hypot(bx - ax, by - ay), ang = Math.atan2(by - ay, bx - ax), cx = (ax + bx) / 2, cy = (ay + by) / 2;
+            return [P(cyl(r, L, 24), C.wh, cx, cy, 0, 0, 0, ang - HP), ...[-.4, 0, .4].map(f => P(cyl(r + .02, .06, 24), C.sl, cx + Math.cos(ang) * L * f, cy + Math.sin(ang) * L * f, 0, 0, 0, ang - HP)), P(box(L * .5, .05, .02), C.au, cx, cy, r + .01, 0, 0, ang)]; };
+          add(merge([...mod(.55, 3.72, 2.45, 3.72, .3), ...mod(2.72, 3.45, 2.72, 2.55, .26), ...mod(2.45, 2.28, .55, 2.28, .3),
+            P(sph(.36, 18), C.cr, 2.72, 3.72, 0), P(sph(.36, 18), C.cr, 2.72, 2.28, 0), P(cyl(.17, .2, 16), C.sl, 3.08, 3.72, 0, 0, 0, XR), P(cyl(.17, .2, 16), C.sl, 2.72, 4.08, 0),
+            P(box(.5, .08, .6), C.cr, 1.5, 3.72, .32), P(box(.06, .45, .2), C.sl, .45, 3.72, 0), P(box(.06, .45, .2), C.sl, .45, 2.28, 0), P(sph(.09, 10), C.dk, 1.1, 3.72, .3), P(sph(.09, 10), C.dk, 1.9, 2.28, .3)]), xR, 0, 0, 0, xR + 1.5);
+          const sh = [1.4, 2.05], L1 = 1.35, L2 = 1.35, boom = merge([P(cyl(.08, 1, 14), C.wh, .5, 0, 0, 0, 0, XR), P(cyl(.11, .12, 14), C.sl, 0, 0, 0, HP), P(box(.3, .04, .02), C.au, .5, 0, .08)]);
+          const b1 = new T.Mesh(boom, VC), b2 = new T.Mesh(boom, VC); b1.scale.set(L1, 1, 1); b2.scale.set(L2, 1, 1); // scale before add so the reveal keeps it
+          add(b1, xR + sh[0], sh[1], .2, 0, xR + 2); add(b2, xR + sh[0], sh[1], .2, 0, xR + 2.4);
+          const eff = add(merge([P(cyl(.13, .26, 14), C.dk, .13, 0, 0, 0, 0, XR), P(cyl(.15, .04, 14), C.sl, .27, 0, 0, 0, 0, XR)]), xR + 3, 0, .2, 0, xR + 2.8);
+          const ik = (tx, ty) => { const dx = tx - sh[0], dy = ty - sh[1], d = Math.min(Math.hypot(dx, dy), L1 + L2 - .01), base = Math.atan2(dy, dx), el = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+            const a1 = base + el, ex = sh[0] + Math.cos(a1) * L1, ey = sh[1] + Math.sin(a1) * L1, a2 = Math.atan2(ty - ey, tx - ex);
+            b1.rotation.z = a1; b2.position.set(xR + ex, ey - 2, .2); b2.rotation.z = a2; eff.position.set(xR + tx, ty - 2, .2); eff.rotation.z = a2; };
+          ik(3, .05);
+          ticks.push((t, th, run) => { ik(3 + Math.sin(t * .8) * .25 * run, .05 + (1 - Math.cos(t * .8)) * .2 * run); }); }
 
         // ---- O: quadcopter seen from above: carbon frame, four motors with spinning props, nav lights, battery, gimbal camera, receiver
         x0 = W1.at(3);
@@ -855,18 +867,18 @@ footer{padding-top:20px;overflow:hidden}
         ticks.push((t, th, a) => { const on = a > .97 ? 1 : 0; ac(Math.sin(t * 3) * .15, on); f3(t, on); f3b(t, on); f3c(t, on); horn.rotation.z = HP + Math.sin(t * 1.4) * 1.1 * on; });
         // traces route out first, then pads and parts pop on
         const baseUpd = W1.upd;
-        W1.upd = (a, t, th) => {
+        W1.upd = (a, t, th, run) => {
           const A = a * Ltot * 1.25;
           segs.forEach(s => { const k = clamp((A - s.c0) / s.L); s.m.visible = k > 0; s.m.scale.x = Math.max(k, 1e-3) * s.L; s.j.visible = k >= 1; });
           pads.forEach(p => { const k = back(clamp((A - p.c) / 1.2)); p.m.visible = k > 0; p.m.scale.setScalar(Math.max(k, 1e-3)); });
-          baseUpd(clamp(a * 1.15 - .15), t, th);
+          baseUpd(clamp(a * 1.15 - .15), t, th, run);
         };
         W1.done();
         return W1;
       };
 
       // ======================= placement: each word finds clear space beside its part =======================
-      const words = [[mkAero(), wingG, 1.15, [1, -.3], [-.35, -1]], [mkMech(), gearG, 1.0, [1, .55], [-.3, 1]], [mkEEE(), pcbG, .9, [-1, -.45], [-.2, -1]]].map(([w, part, r, pd, pp]) => {
+      const words = [[mkAero(), wingG, 1.15, [1, -.3], [-.35, -1]], [mkMech(), gearG, 1.0, [1, .1], [-.3, 1]], [mkEEE(), pcbG, .62, [-1, -.45], [-.2, -1]]].map(([w, part, r, pd, pp]) => {
         w.G.visible = false; scene.add(w.G); return Object.assign(w, { part, r, pd, pp, cur: null, pick: null });
       });
       const parts = [[gearG, 1.0], [wingG, 1.15], [pcbG, .9], [asm, .95]];
@@ -875,14 +887,19 @@ footer{padding-top:20px;overflow:hidden}
       const dirs = [...Array(16)].map((_, i) => [Math.cos(i / 16 * TAU), Math.sin(i / 16 * TAU)]);
       const hitCircle = (R, c) => { const dx = Math.max(R.l - c.x, 0, c.x - R.r), dy = Math.max(R.t - c.y, 0, c.y - R.b); return dx * dx + dy * dy < c.r * c.r; };
       const hitRect = (R, S, m = 12) => R.l < S.r + m && R.r > S.l - m && R.t < S.b + m && R.b > S.t - m;
+      let clk = 0, lastT = null;
       return (a, t) => {
         root.updateMatrixWorld(true);
-        const port = camera.aspect < .8, th = (RM ? 0 : t * 1.1) + a * 4;
+        // nothing in the words moves until they are fully built; then all three start together
+        const run = a >= .999 ? 1 : 0;
+        if (run && !RM && lastT !== null) clk += Math.min(t - lastT, .1);
+        lastT = t;
+        const port = camera.aspect < .8, th = clk * 1.1;
         const circles = parts.map(([o, r]) => proj(o, r));
         const placed = [];
         words.forEach(wd => {
           wd.G.visible = a > 0; if (!wd.G.visible) { wd.cur = null; return; }
-          wd.upd(a, t, th);
+          wd.upd(a, clk, th, run);
           const pc = proj(wd.part, wd.r);
           // size of the word on screen at scale 1 (world units = font units * U)
           vc.set(0, 0, 0); wd.part.getWorldPosition(vc); vb.copy(vc).add({ x: wd.hw * U, y: wd.hh * U, z: 0 }).project(camera); vc.project(camera);
@@ -962,7 +979,12 @@ footer{padding-top:20px;overflow:hidden}
         camera.position.z = rad / Math.sin(ang / 2);
         root.position.copy(v.copy(c0).lerp(c1, e).multiplyScalar(1.3).applyEuler(root.rotation)).negate();
         camera.setViewOffset(W, H, 0, H / 2 - (top + bot) / 2, W, H);
-      } else { root.position.set(0, 0, 0); if (camera.view) camera.clearViewOffset(); }
+      } else {
+        // landscape: shift the view so the hub cube sits in the middle of the screen
+        root.position.set(0, 0, 0); if (camera.view) camera.clearViewOffset();
+        root.updateMatrixWorld(true); asm.getWorldPosition(v).project(camera);
+        camera.setViewOffset(W, H, v.x * W / 2, 0, W, H);
+      }
       // words build as the parts travel out
       placeLabels(la, t);
       renderer.render(scene, camera);
