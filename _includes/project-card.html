@@ -1,8 +1,9 @@
-{% assign p = include.p %}{% assign d0 = site.data.disciplines | where: "key", p.disciplines[0] | first %}
-<a class="card rv" href="{{ p.url }}" data-d="{{ p.disciplines | join: ' ' }}" style="--c:var(--{{ d0.colour | default: 'slate' }})">
-  <div class="img">{% if p.cover %}<img src="{{ p.cover }}" alt="" loading="lazy">{% else %}<span class="wide">{{ d0.axis | default: '?' }}</span>{% endif %}</div>
-  <div class="meta mono"><span>{% for k in p.disciplines %}{% assign d = site.data.disciplines | where: "key", k | first %}<i style="background:var(--{{ d.colour }})"></i>{{ d.short }} {% endfor %}</span><span>{{ p.status }}</span></div>
+{% assign p = include.p %}{% assign a0 = site.data.areas | where: "key", p.areas[0] | first %}
+<a class="card rv" href="{{ p.url }}" data-a="{{ p.areas | join: ' ' }}" data-s="{{ p.aspects | join: '|' }}" style="--c:var(--{{ a0.colour | default: 'slate' }})">
+  <div class="img">{% if p.cover %}<img src="{{ p.cover }}" alt="" loading="lazy">{% else %}<span class="wide">{{ a0.axis | default: '?' }}</span>{% endif %}</div>
+  <div class="meta mono"><span>{% for k in p.areas %}{% assign d = site.data.areas | where: "key", k | first %}<i style="background:var(--{{ d.colour }})"></i>{{ d.short }} {% endfor %}</span><span>{{ p.status }}</span></div>
   <h3>{{ p.title }}</h3>
   {% if p.summary %}<p>{{ p.summary }}</p>{% endif %}
+  {% if p.aspects %}<ul class="tags mono">{% for s in p.aspects %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
   <span class="mono when">{{ p.date | date: "%b %Y" }}</span>
 </a>

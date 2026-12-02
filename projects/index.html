@@ -1,22 +1,25 @@
 ---
 layout: default
 title: Projects
-description: "Every Three Axis Engineering project across mechanical, aero and electrical engineering, with write-ups, videos and downloadable files."
+description: "Every Three Axis Engineering project across mechanical, aero and electrical engineering, tagged by area and aspect, with write-ups and videos."
 ---
 {% assign list = site.projects | sort: "date" | reverse %}
+{% assign aspects = list | map: "aspects" | join: "|" | split: "|" | uniq | sort %}
 <section class="dhero pad">
-  <div class="label mono"><span>Portfolio</span><span>{{ list.size | prepend: '000' | slice: -3, 3 }} projects</span></div>
+  <div class="label mono"><span>Portfolio</span><span id="pcount">{{ list.size | prepend: '000' | slice: -3, 3 }} projects</span></div>
   <h1 class="wide fit">Projects</h1>
-  <p class="lede">Everything we've designed, built and tested, with the write-up, the video and the files to make your own.</p>
+  <p class="lede">Everything we've designed, built and tested, with the write-up and the video.</p>
 </section>
 <section class="plist pad">
-  <div class="chips mono rv" role="group" aria-label="Filter by discipline">
-    <button type="button" class="chip on" data-f="">All</button>{% for d in site.data.disciplines %}<button type="button" class="chip" data-f="{{ d.key }}" style="--c:var(--{{ d.colour }})"><i class="dot"></i>{{ d.short }}</button>{% endfor %}
+  <div class="filters rv">
+    <div class="chips mono" role="group" aria-label="Area">
+      <span class="fl-lab">Area</span><button type="button" class="chip on" data-a="">All</button>{% for d in site.data.areas %}<button type="button" class="chip" data-a="{{ d.key }}" style="--c:var(--{{ d.colour }})"><i class="dot"></i>{{ d.short }}</button>{% endfor %}
+    </div>
+    {% if aspects.size > 0 %}<div class="chips mono" role="group" aria-label="Aspect">
+      <span class="fl-lab">Aspect</span><button type="button" class="chip on" data-s="">Any</button>{% for s in aspects %}<button type="button" class="chip" data-s="{{ s }}">{{ s }}</button>{% endfor %}
+    </div>{% endif %}
   </div>
-  {% if list.size > 0 %}<div class="cards">{% for p in list %}{% include project-card.html p=p %}{% endfor %}</div>
-  <p class="empty none" hidden>Nothing in this discipline yet.</p>
-  {% else %}<p class="empty rv">Nothing logged yet. The first build goes here.</p>{% endif %}
-</section>
-<section class="others pad" aria-label="Disciplines">
-  {% for o in site.data.disciplines %}<a class="other rv" href="{{ o.url }}" style="--c:var(--{{ o.colour }})"><span class="mono"><i class="dot"></i>{{ o.axis }} axis</span><span class="wide">{{ o.short }}</span><span class="arr">→</span></a>{% endfor %}
+  {% for d in site.data.areas %}<div class="area-intro" data-a="{{ d.key }}" style="--c:var(--{{ d.colour }})" hidden><span class="wide">{{ d.short }}</span><p>{{ d.intro }}</p></div>{% endfor %}
+  {% if list.size > 0 %}<div class="cards">{% for p in list %}{% include project-card.html p=p %}{% endfor %}</div>{% endif %}
+  <p class="empty none"{% if list.size > 0 %} hidden{% endif %}>Nothing logged here yet. The first build goes here.</p>
 </section>

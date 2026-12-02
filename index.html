@@ -72,6 +72,25 @@
 .loghead h2{font-size:clamp(44px,8vw,120px);margin:0}
 .count{font:300 clamp(64px,12vw,180px)/.8 var(--wide);font-stretch:62%;letter-spacing:-.04em;color:var(--slate);font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
+.news{padding-block:clamp(64px,9vw,140px)}
+.news .all{text-decoration:none;color:var(--steel);align-self:end;padding-bottom:6px}
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:150px;top:0;bottom:0;width:1.5px;background:var(--line)}
+.tl li{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr) 220px;gap:0 clamp(24px,3vw,44px);padding:0 0 clamp(28px,4vw,48px)}
+.tl li::before{content:"";position:absolute;left:145px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--steel)}
+.tl li:first-child::before{background:var(--steel)}
+.tl .d{font:500 13px/1.5 var(--mono);color:var(--mute);padding-right:24px}
+.tl .b{padding-left:clamp(0px,1vw,12px)}
+.tl h3{margin:0 0 6px;font:700 clamp(22px,2.4vw,34px)/1.05 var(--wide);font-stretch:108%;letter-spacing:-.02em}
+.tl h3 a{text-decoration:none}
+@media(hover:hover){.tl h3 a:hover{color:var(--steel)}}
+.tl p{margin:0;color:var(--mute);max-width:58ch}
+.tl .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tl .lk a{font:500 12px var(--mono);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+@media(hover:hover){.tl .lk a:hover{border-color:var(--ink)}}
+.tl img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line)}
+.tl .tl-empty{display:block;color:var(--mute);padding-left:174px}
+@media(max-width:720px){.tl::before{left:5px}.tl li{grid-template-columns:minmax(0,1fr);padding-left:28px;gap:8px}.tl li::before{left:0}.tl img{order:-1}.tl .tl-empty{padding-left:28px}.tl .b{padding-left:0}}
 .log .more{margin:0 0 clamp(18px,2.4vw,28px)}.log .more a{color:var(--steel);text-decoration:none;font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:16px}
 th{font:500 13px var(--mono);color:var(--mute);text-align:left;padding:10px 12px 10px 0;border-bottom:1.5px solid var(--ink)}
@@ -144,7 +163,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
 
 <header class="pad" id="hdr">
   <a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g stroke-width="2.6" stroke-linecap="round"><path d="M10 16V4" stroke="#2176AE"/><path d="M10 16h12" stroke="#C1666B"/><path d="M10 16l-6 6" stroke="#659157"/></g><circle cx="10" cy="16" r="2.4" fill="#1F2226"/></svg><span class="brand"></span></a>
-  <nav><div class="links" id="links"><a class="ytm" href="/projects/">Projects</a><a class="dsc" href="/mech/">Mech</a><a class="dsc" href="/aero/">Aero</a><a class="dsc" href="/eee/">EEE</a><a href="/blog/">Blog</a><a href="#about">About</a><a href="#suggest">Suggest</a><a class="js-yt" href="#">YouTube ↗</a></div><a class="cta" href="/projects/">Projects</a><button class="menu" type="button" aria-expanded="false" aria-controls="links"><i></i>Menu</button></nav>
+  <nav><div class="links" id="links"><a class="ytm" href="/projects/">Projects</a><a href="#blog">Blog</a><a href="#about">About</a><a href="#suggest">Suggest</a><a class="js-yt" href="#">YouTube ↗</a></div><a class="cta" href="/projects/">Projects</a><button class="menu" type="button" aria-expanded="false" aria-controls="links"><i></i>Menu</button></nav>
 </header>
 
 <main id="top">
@@ -163,15 +182,20 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
 
   <section class="axes pad">
     <div class="label mono rv"><span>Disciplines</span><span>3 axes</span></div>
-    <a class="axis rv" href="/mech/" style="--c:var(--rose)"><span class="k"><i></i>X</span><h3 class="wide">Mechanical</h3><p>Mechanisms, CAD and 3D printed parts that have to survive real loads.<span class="go" aria-hidden="true">→</span></p></a>
-    <a class="axis rv" href="/aero/" style="--c:var(--blue)"><span class="k"><i></i>Y</span><h3 class="wide">Aero</h3><p>Aerofoils, props and thrust: things that fly, measured properly.<span class="go" aria-hidden="true">→</span></p></a>
-    <a class="axis rv" href="/eee/" style="--c:var(--sage)"><span class="k"><i></i>Z</span><h3 class="wide">Electrical</h3><p>Analog filters, power electronics and ESP32 builds, checked on the scope.<span class="go" aria-hidden="true">→</span></p></a>
+    <a class="axis rv" href="/projects/?a=mech" style="--c:var(--rose)"><span class="k"><i></i>X</span><h3 class="wide">Mechanical</h3><p>Mechanisms, CAD and 3D printed parts that have to survive real loads.<span class="go" aria-hidden="true">→</span></p></a>
+    <a class="axis rv" href="/projects/?a=aero" style="--c:var(--blue)"><span class="k"><i></i>Y</span><h3 class="wide">Aero</h3><p>Aerofoils, props and thrust: things that fly, measured properly.<span class="go" aria-hidden="true">→</span></p></a>
+    <a class="axis rv" href="/projects/?a=eee" style="--c:var(--sage)"><span class="k"><i></i>Z</span><h3 class="wide">Electrical</h3><p>Analog filters, power electronics and ESP32 builds, checked on the scope.<span class="go" aria-hidden="true">→</span></p></a>
   </section>
 
   <section class="log pad" id="log">
     <div class="loghead rv"><h2 class="wide">Project<br>log</h2><div class="count" id="count">000</div></div>
     <p class="more rv"><a href="/projects/">See every project, with write-ups and files →</a></p>
-    <div class="scroll rv"><table><thead><tr><th>No.</th><th>Project</th><th>Axis</th><th>Applies</th><th>Status</th><th>Date</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="scroll rv"><table><thead><tr><th>No.</th><th>Project</th><th>Axis</th><th>Aspects</th><th>Status</th><th>Date</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="news pad" id="blog">
+    <div class="loghead rv"><h2 class="wide">Blog</h2><a class="all mono" href="/blog/">All posts →</a></div>
+    <ol class="tl" id="tl"><li class="tl-empty">No posts yet. Workshop updates go here.</li></ol>
   </section>
 
   <section class="suggest pad" id="suggest">
@@ -293,12 +317,19 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     $('#rows').innerHTML = P.length ? P.map((p, i) => {
       const a = AX[p.axis] || ['?', 'var(--slate)'];
       const t = p.link && /^https?:|^\/[\w\/-]*$/.test(p.link) ? `<a href="${esc(p.link)}">${esc(p.title)}</a>` : esc(p.title);
-      return `<tr><td class="n">${String(P.length - i).padStart(3, '0')}</td><td class="t">${t}</td><td data-l="Axis" style="white-space:nowrap"><span class="dot" style="background:${a[1]}"></span>${a[0]} ${esc(p.axis)}</td><td data-l="Applies">${esc(p.module || '')}</td><td data-l="Status">${esc(p.status)}</td><td data-l="Date" style="white-space:nowrap">${esc(p.date)}</td></tr>`;
+      return `<tr><td class="n">${String(P.length - i).padStart(3, '0')}</td><td class="t">${t}</td><td data-l="Axis" style="white-space:nowrap"><span class="dot" style="background:${a[1]}"></span>${a[0]} ${esc(p.axis)}</td><td data-l="Aspects">${esc(p.module || '')}</td><td data-l="Status">${esc(p.status)}</td><td data-l="Date" style="white-space:nowrap">${esc(p.date)}</td></tr>`;
     }).join('') : `<tr class="empty"><td class="n">001</td><td class="t" colspan="5">Nothing logged yet. The first build goes here.</td></tr>`;
   };
   renderLog([]);
   // the project files in _projects/ are listed in projects.json when GitHub Pages builds the site
   fetch('/projects.json').then(r => r.ok ? r.json() : []).then(renderLog).catch(() => {});
+
+  // blog timeline: the newest posts from _posts/, listed in posts.json when GitHub Pages builds the site
+  fetch('/posts.json').then(r => r.ok ? r.json() : []).then(L => {
+    if (!L.length) return;
+    const url = u => /^(https?:)?\//.test(u || '') ? u : '';
+    $('#tl').innerHTML = L.map(p => `<li class="rv in"><div class="d">${esc(p.date)}<br>by ${esc(p.author || '')}</div><div class="b"><h3><a href="${esc(url(p.url))}">${esc(p.title)}</a></h3><p>${esc(p.summary || '')}</p>${(p.links || []).length ? `<div class="lk">${p.links.filter(l => url(l.url)).map(l => `<a href="${esc(l.url)}">${esc(l.label || l.url)} ↗</a>`).join('')}</div>` : ''}</div>${url(p.cover) ? `<a href="${esc(url(p.url))}" tabindex="-1" aria-hidden="true"><img src="${esc(p.cover)}" alt="" loading="lazy"></a>` : '<span></span>'}</li>`).join('');
+  }).catch(() => {});
 
   // suggestion form (Formspree)
   const form = $('#sform'), msg = $('#f-msg'), btn = $('#f-btn');
@@ -824,7 +855,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       };
 
       // ======================= placement: each word finds clear space beside its part =======================
-      const words = [[mkAero(), wingG, 1.15, [1, -.3], [-.35, -1], '/aero/'], [mkMech(), gearG, 1.0, [1, .1], [-.3, 1], '/mech/'], [mkEEE(), pcbG, .62, [-1, -.45], [-.2, -1], '/eee/']].map(([w, part, r, pd, pp, url]) => {
+      const words = [[mkAero(), wingG, 1.15, [1, -.3], [-.35, -1], '/projects/?a=aero'], [mkMech(), gearG, 1.0, [1, .1], [-.3, 1], '/projects/?a=mech'], [mkEEE(), pcbG, .62, [-1, -.45], [-.2, -1], '/projects/?a=eee']].map(([w, part, r, pd, pp, url]) => {
         w.G.visible = false; scene.add(w.G); return Object.assign(w, { part, r, pd, pp, url, cur: null, pick: null, h: 0, hov: false, box: null });
       });
       const parts = [[gearG, 1.0], [wingG, 1.15], [pcbG, .9], [asm, .95]];

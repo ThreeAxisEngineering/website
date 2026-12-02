@@ -3,9 +3,10 @@ layout: default
 ---
 <article class="doc pad">
   <a class="back mono" href="/blog/">← Blog</a>
-  <span class="mono when">{{ page.date | date: "%-d %B %Y" }}</span>
+  <span class="mono when">{{ page.date | date: "%-d %B %Y" }} · by {{ page.author | default: site.author }}</span>
   <h1 class="wide">{{ page.title }}</h1>
   {% if page.cover %}<img class="cover" src="{{ page.cover }}" alt="{{ page.cover_alt | default: page.title }}">{% endif %}
   <div class="prose">{{ content }}</div>
+  {% if page.links %}<div class="plinks">{% for l in page.links %}<a class="file" href="{{ l.url }}"><span>{{ l.label | default: l.url }}</span><span class="mono">Link ↗</span></a>{% endfor %}</div>{% endif %}
   {% if page.previous or page.next %}<nav class="pn mono">{% if page.previous %}<a href="{{ page.previous.url }}">← {{ page.previous.title }}</a>{% else %}<span></span>{% endif %}{% if page.next %}<a href="{{ page.next.url }}">{{ page.next.title }} →</a>{% endif %}</nav>{% endif %}
 </article>

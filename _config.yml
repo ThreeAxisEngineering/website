@@ -2,6 +2,7 @@
 title: Three Axis Engineering
 url: https://threeaxisengineering.com
 lang: en-GB
+author: Henry Benn   # default author for posts that don't name one
 timezone: Europe/London
 markdown: kramdown
 future: true   # show projects and posts even if their date is ahead

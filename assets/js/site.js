@@ -32,16 +32,26 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08 });
   $$('.rv').forEach(el => io.observe(el));
 
-  // projects page: filter cards by discipline, remembered in the address (?d=mech)
-  const chips = $$('.chip');
-  if (chips.length) {
-    const none = $('.empty.none');
-    const apply = f => {
-      chips.forEach(c => c.classList.toggle('on', c.dataset.f === f));
-      let n = 0; $$('.card').forEach(c => { const show = !f || c.dataset.d.split(' ').includes(f); c.hidden = !show; n += show; });
+  // projects page: filter by area and aspect, kept in the address (?a=mech&s=CAD) so the hero words can link straight in
+  const ac = $$('.chip[data-a]'), sc = $$('.chip[data-s]');
+  if (ac.length) {
+    const cards = [...$$('.card')], none = $('.empty.none'), q = new URLSearchParams(location.search);
+    let A = q.get('a') || '', Sx = q.get('s') || '';
+    const apply = () => {
+      const inArea = cards.filter(c => !A || c.dataset.a.split(' ').includes(A));
+      const have = new Set(inArea.flatMap(c => c.dataset.s ? c.dataset.s.split('|') : []));
+      if (Sx && !have.has(Sx)) Sx = '';
+      sc.forEach(c => { c.hidden = !!c.dataset.s && !have.has(c.dataset.s); c.classList.toggle('on', c.dataset.s === Sx); });
+      ac.forEach(c => c.classList.toggle('on', c.dataset.a === A));
+      $$('.area-intro').forEach(el => { el.hidden = el.dataset.a !== A; });
+      let n = 0;
+      cards.forEach(c => { const show = inArea.includes(c) && (!Sx || c.dataset.s.split('|').includes(Sx)); c.hidden = !show; if (show) { c.classList.add('in'); n++; } });
       if (none) none.hidden = n > 0;
+      const u = new URLSearchParams(); if (A) u.set('a', A); if (Sx) u.set('s', Sx);
+      history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
     };
-    chips.forEach(c => c.addEventListener('click', () => { apply(c.dataset.f); history.replaceState(null, '', c.dataset.f ? '?d=' + c.dataset.f : location.pathname); }));
-    apply(new URLSearchParams(location.search).get('d') || '');
+    ac.forEach(c => c.addEventListener('click', () => { A = c.dataset.a; apply(); }));
+    sc.forEach(c => c.addEventListener('click', () => { Sx = c.dataset.s; apply(); }));
+    apply();
   }
 }

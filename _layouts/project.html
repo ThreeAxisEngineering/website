@@ -1,25 +1,19 @@
 ---
 layout: default
 ---
-{% assign d0 = site.data.disciplines | where: "key", page.disciplines[0] | first %}
+{% assign d0 = site.data.areas | where: "key", page.areas[0] | first %}
 <article class="doc pad" style="--c:var(--{{ d0.colour | default: 'slate' }})">
   <a class="back mono" href="/projects/">← All projects</a>
   <h1 class="wide">{{ page.title }}</h1>
   {% if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif %}
   <dl class="tblock mono">
-    <div><dt>Discipline</dt><dd>{% for k in page.disciplines %}{% assign d = site.data.disciplines | where: "key", k | first %}<a href="{{ d.url }}"><i class="dot" style="background:var(--{{ d.colour }})"></i>{{ d.short }}</a> {% endfor %}</dd></div>
+    <div><dt>Area</dt><dd>{% for k in page.areas %}{% assign d = site.data.areas | where: "key", k | first %}<a href="/projects/?a={{ d.key }}"><i class="dot" style="background:var(--{{ d.colour }})"></i>{{ d.short }}</a> {% endfor %}</dd></div>
     <div><dt>Status</dt><dd>{{ page.status | default: "In progress" }}</dd></div>
     <div><dt>Date</dt><dd>{{ page.date | date: "%-d %b %Y" }}</dd></div>
+    {% if page.aspects %}<div><dt>Aspects</dt><dd>{{ page.aspects | join: ", " }}</dd></div>{% endif %}
     {% if page.module %}<div><dt>Applies</dt><dd>{{ page.module }}</dd></div>{% endif %}
   </dl>
   {% if page.cover %}<img class="cover" src="{{ page.cover }}" alt="{{ page.cover_alt | default: page.title }}">{% endif %}
   {% if page.youtube %}{% assign yid = page.youtube | split: "v=" | last | split: "/" | last | split: "&" | first | split: "?" | first %}<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{{ yid }}" title="{{ page.title }} video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>{% endif %}
   <div class="prose">{{ content }}</div>
-  {% if page.files or page.repo %}
-  <section class="files">
-    <div class="label mono"><span>Files</span><span>CAD, code and data</span></div>
-    {% for f in page.files %}<a class="file" href="{{ f.url }}" download><span>{{ f.name }}</span><span class="mono">{{ f.type | default: "Download" }} ↓</span></a>{% endfor %}
-    {% if page.repo %}<a class="file" href="{{ page.repo }}"><span>Everything for this project on GitHub</span><span class="mono">Repository ↗</span></a>{% endif %}
-  </section>
-  {% endif %}
 </article>

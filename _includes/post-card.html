@@ -1,6 +1,6 @@
 {% assign p = include.p %}
 <a class="post rv" href="{{ p.url }}">
-  <span class="mono when">{{ p.date | date: "%-d %b %Y" }}</span>
+  <span class="mono when">{{ p.date | date: "%-d %b %Y" }}<br>by {{ p.author | default: site.author }}</span>
   <div><h3>{{ p.title }}</h3><p>{{ p.summary | default: p.excerpt | strip_html | truncate: 200 }}</p></div>
   {% if p.cover %}<img src="{{ p.cover }}" alt="" loading="lazy">{% endif %}
 </a>
