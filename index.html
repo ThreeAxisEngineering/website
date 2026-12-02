@@ -1044,7 +1044,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
       {
         // size the model to the free band (portrait: between THREE and AXIS), growing to the whole stage as the title leaves
         const port = camera.aspect < .8, top = port ? band[0] + (band[2] - band[0]) * fe : 70, bot = port ? band[1] + (band[3] - band[1]) * fe : H - 20;
-        const vf = camera.fov * Math.PI / 180, tv = Math.tan(vf / 2) * (bot - top) / H * .94, th = Math.tan(vf / 2) * camera.aspect * (port ? .98 : .92);
+        const vf = camera.fov * Math.PI / 180, tv = Math.tan(vf / 2) * (bot - top) / H * .94, th = Math.tan(vf / 2) * camera.aspect * (port ? .93 : .92);
         // the camera pulls back just far enough to keep every corner of the growing build inside the band, at any rotation
         const g = .35 + .65 * e; cn.copy(c1).multiplyScalar(g); // the build grows out from the origin
         root.position.set(0, 0, 0); root.updateMatrixWorld(true);
