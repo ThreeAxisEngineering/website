@@ -88,8 +88,6 @@ a,button,label{-webkit-tap-highlight-color:transparent}
 #gl.drag{cursor:grabbing}
 .intro{position:absolute;z-index:3;right:var(--gutr);top:calc(84px + env(safe-area-inset-top,0px));width:min(320px,40vw);font-size:16px;color:var(--mute);margin:0}
 .intro b{color:var(--ink);font-weight:600}
-.tag{position:absolute;z-index:4;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:8px;white-space:nowrap;opacity:0;font:500 13px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 6px}
-.tag b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-weight:500}
 .closer{position:absolute;z-index:3;left:var(--gut);bottom:56px;opacity:0;pointer-events:none;font:700 clamp(28px,4vw,60px)/1.02 var(--wide);font-stretch:115%;letter-spacing:-.03em;text-transform:uppercase;max-width:12ch}
 @media(max-width:720px){.intro{left:var(--gut);right:auto;width:auto;max-width:30ch;top:calc(78px + env(safe-area-inset-top,0px) + clamp(68px,17.5vw,300px)*.9)}.track{height:220svh}}
 .marq{background:var(--steel);color:var(--bg);overflow:hidden;padding-block:clamp(18px,2.6vw,30px)}
@@ -212,10 +210,7 @@ footer{padding-top:20px;overflow:hidden}
       <h1 class="wm wide a" aria-label="Three Axis Engineering">Three</h1>
       <div class="wm wide b" aria-hidden="true">Axis</div>
       <p class="intro">Practical projects across <b>mechanical</b>, <b>aero</b> and <b>electrical</b> engineering: designed, built, tested against the theory and documented in full.</p>
-      <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll"></canvas>
-      <div class="tag" id="tx"><b style="background:var(--rose)">X</b>Mechanical</div>
-      <div class="tag" id="ty"><b style="background:var(--blue)">Y</b>Aero</div>
-      <div class="tag" id="tz"><b style="background:var(--sage)">Z</b>Electrical</div>
+      <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll. Labels built from gears, airfoils and circuit traces spell Mech, Aero and EEE."></canvas>
       <div class="closer" id="closer">Three disciplines. One workshop.</div>
     </div>
   </section>
@@ -381,7 +376,7 @@ footer{padding-top:20px;overflow:hidden}
   });
 
   // ---------- 3D exploded assembly ----------
-  const hero = $('#hero'), cv = $('#gl'), tags = [$('#tx'), $('#ty'), $('#tz')];
+  const hero = $('#hero'), cv = $('#gl');
   let three = null;
   if (window.THREE) try {
     const T = THREE;
@@ -501,6 +496,136 @@ footer{padding-top:20px;overflow:hidden}
       asm.add(g); return { rod, tip };
     });
 
+    // ---------- labels built from parts: MECH from gears, AERO from airfoils, EEE from traces ----------
+    const FONT = {
+      M: [[[0, 0], [0, 4], [1.5, 2.1], [3, 4], [3, 0]]],
+      E: [[[3, 4], [0, 4], [0, 0], [3, 0]], [[0, 2], [2.3, 2]]],
+      C: [[[3, 4], [0, 4], [0, 0], [3, 0]]],
+      H: [[[0, 0], [0, 4]], [[3, 0], [3, 4]], [[0, 2], [3, 2]]],
+      A: [[[0, 0], [1.5, 4], [3, 0]], [[.66, 1.75], [2.34, 1.75]]],
+      R: [[[0, 0], [0, 4], [3, 4], [3, 2], [0, 2]], [[1.4, 2], [3, 0]]],
+      O: [[[0, 0], [0, 4], [3, 4], [3, 0], [0, 0]]]
+    };
+    const U = MOB ? .17 : .21, GAP = 1.2; // world units per font unit, gap between letters
+    const strokesOf = word => {
+      const w = word.length * (3 + GAP) - GAP, out = [];
+      [...word].forEach((c, i) => FONT[c].forEach(pl => out.push(pl.map(([x, y]) => [(x + i * (3 + GAP) - w / 2) * U, (y - 2) * U]))));
+      return { out, hw: w * U / 2, hh: 2 * U };
+    };
+    // points along the strokes, every vertex included, duplicates dropped
+    const sample = (strokes, step) => {
+      const pts = [];
+      strokes.forEach(pl => { for (let i = 1; i < pl.length; i++) {
+        const [x0, y0] = pl[i - 1], [x1, y1] = pl[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step)), a = Math.atan2(y1 - y0, x1 - x0);
+        for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; if (!pts.some(p => Math.hypot(p.x - x, p.y - y) < step * .55)) pts.push({ x, y, a }); }
+      } });
+      return pts;
+    };
+    const back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+    const outC = x => 1 - (1 - x) ** 3;
+    const stag = (a, i, n, w = .28) => clamp((a * (1 + w) - i / n) / w); // staggered 0..1 per item
+    const lm = (g, c) => { const o = new T.Mesh(g, c.isMaterial ? c : M(c)); g.computeBoundingSphere(); return o; };
+
+    // MECH: a chain of meshing gears, neighbours turn opposite ways
+    const mkMech = () => {
+      const { out, hw, hh } = strokesOf('MECH'), step = U * (MOB ? 1 : .86), pts = sample(out, step), G = new T.Group();
+      const tn = 9, R = step * .6, s = new T.Shape();
+      for (let i = 0; i < tn; i++) {
+        const a = i / tn * Math.PI * 2, w = Math.PI / tn;
+        [[-w * .55, R * .78], [-w * .3, R], [w * .3, R], [w * .55, R * .78], [w * 1.45, R * .78]].forEach(([o, r], j) => { const x = r * Math.cos(a + o), y = r * Math.sin(a + o); i + j ? s.lineTo(x, y) : s.moveTo(x, y); });
+      }
+      const h = new T.Path(); h.absarc(0, 0, R * .26, 0, Math.PI * 2, true); s.holes.push(h);
+      const geo = new T.ExtrudeGeometry(s, { depth: U * .35, bevelEnabled: true, bevelSize: U * .03, bevelThickness: U * .03, bevelSegments: 1, curveSegments: 8 }); geo.center();
+      const mats = [M(0xD1928B), M(0xC9837C)];
+      const it = pts.map((p, i) => { const m = lm(geo, mats[i % 2]); m.position.set(p.x, p.y, 0); G.add(m); return { m, d: i % 2 ? 1 : -1, ph: i % 2 ? Math.PI / tn : 0 }; });
+      return { G, hw, hh, upd: (a, t) => it.forEach((o, i) => {
+        const k = stag(a, i, it.length), sc = back(k);
+        o.m.visible = sc > 0; o.m.scale.setScalar(Math.max(sc, 1e-3));
+        o.m.rotation.z = o.ph + o.d * ((RM ? 0 : t * .9) + a * 5);
+      }) };
+    };
+
+    // AERO: strokes made of cambered airfoil sections that fly in on the "airflow" and settle, gently pitching
+    const mkAero = () => {
+      const { out, hw, hh } = strokesOf('AERO'), step = U * (MOB ? .95 : .8), pts = sample(out, step), G = new T.Group();
+      const c = step * 1.5, s = new T.Shape(), up = [], lo = [];
+      for (let i = 0; i <= 24; i++) {
+        const x = (1 - Math.cos(i / 24 * Math.PI)) / 2, t = .26, m = .05, pp = .4;
+        const yt = 5 * t * (.2969 * Math.sqrt(x) - .126 * x - .3516 * x * x + .2843 * x ** 3 - .1036 * x ** 4);
+        const yc = x < pp ? m / pp / pp * (2 * pp * x - x * x) : m / (1 - pp) ** 2 * (1 - 2 * pp + 2 * pp * x - x * x);
+        up.push([(x - .45) * c, (yc + yt - .03) * c]); lo.push([(x - .45) * c, (yc - yt - .03) * c]);
+      }
+      up.concat(lo.reverse()).forEach(([x, y], k) => k ? s.lineTo(x, y) : s.moveTo(x, y));
+      const geo = new T.ExtrudeGeometry(s, { depth: U * .3, bevelEnabled: true, bevelSize: U * .025, bevelThickness: U * .025, bevelSegments: 1 }); geo.center();
+      const mats = [M(0x4F7DA8), M(0x6A93BA)];
+      const it = pts.map((p, i) => { const m = lm(geo, mats[i % 2]); G.add(m); return { m, p }; });
+      return { G, hw, hh, upd: (a, t) => it.forEach((o, i) => {
+        const k = stag(a, i, it.length, .34), e = outC(k);
+        o.m.visible = k > 0;
+        o.m.position.set(o.p.x - (1 - e) * 1.1, o.p.y + (1 - e) * .15, 0);
+        o.m.scale.setScalar(.25 + .75 * e);
+        o.m.rotation.z = o.p.a + (1 - e) * .9 + (RM ? 0 : Math.sin(t * 2.2 - o.p.x * 5) * .1);
+      }) };
+    };
+
+    // EEE: copper traces route out letter by letter, pads pop at the ends, SMD parts drop on, then current flows
+    const mkEEE = () => {
+      const { out, hw, hh } = strokesOf('EEE'), G = new T.Group(), tw = U * .42;
+      const tg = new T.BoxGeometry(1, tw, U * .12).translate(.5, 0, 0), jg = new T.CylinderGeometry(tw / 2, tw / 2, U * .12, 16).rotateX(Math.PI / 2);
+      const pg = new T.CylinderGeometry(U * .5, U * .5, U * .16, 24).rotateX(Math.PI / 2), hg = new T.CylinderGeometry(U * .2, U * .2, U * .2, 16).rotateX(Math.PI / 2);
+      const cb = new T.BoxGeometry(U * .7, U * .5, U * .3), ce = new T.BoxGeometry(U * .24, U * .54, U * .32);
+      const mT = M(0x659157), mP = M(0xD8C79E), mH = M(0x2B2E33), mC = M(0x2B2E33), mE = M(0xE9E3D8);
+      let L = 0; const segs = [], pads = [], chips = [], strokes = [];
+      out.forEach(pl => {
+        const st = { pts: [], l0: L };
+        pads.push({ x: pl[0][0], y: pl[0][1], c: L });
+        for (let i = 1; i < pl.length; i++) {
+          const [x0, y0] = pl[i - 1], [x1, y1] = pl[i], l = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0);
+          const m = lm(tg, mT); m.position.set(x0, y0, 0); m.rotation.z = a; G.add(m);
+          const j = lm(jg, mT); j.position.set(x1, y1, 0); G.add(j);
+          segs.push({ m, j, c0: L, c1: L + l, l });
+          if (l > 2.5 * U) chips.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, a, c: L + l });
+          L += l;
+        }
+        st.l1 = L; st.pl = pl; strokes.push(st);
+        pads.push({ x: pl[pl.length - 1][0], y: pl[pl.length - 1][1], c: L });
+      });
+      pads.forEach(p => { const g = new T.Group(); g.add(lm(pg, mP)); const hl = lm(hg, mH); hl.position.z = .01; g.add(hl); g.position.set(p.x, p.y, 0); G.add(g); p.g = g; });
+      chips.forEach(p => { const g = new T.Group(); g.add(lm(cb, mC)); [-1, 1].forEach(sd => { const e = lm(ce, mE); e.position.x = sd * U * .42; g.add(e); }); g.position.set(p.x, p.y, U * .16); g.rotation.z = p.a; G.add(g); p.g = g; });
+      const pulses = strokes.map(() => { const m = new T.Mesh(new T.SphereGeometry(U * .17, 12, 10), glow(0xfff0a8)); m.position.z = U * .12; G.add(m); return m; });
+      const at = (pl, u) => { // point at fraction u along a polyline
+        let tot = 0; const ls = []; for (let i = 1; i < pl.length; i++) { ls.push(Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1])); tot += ls[i - 1]; }
+        let d = u * tot; for (let i = 0; i < ls.length; i++) { if (d <= ls[i] || i === ls.length - 1) { const f = d / ls[i]; return [pl[i][0] + (pl[i + 1][0] - pl[i][0]) * f, pl[i][1] + (pl[i + 1][1] - pl[i][1]) * f]; } d -= ls[i]; }
+      };
+      return { G, hw, hh, upd: (a, t) => {
+        const A = a * L * 1.25;
+        segs.forEach(sg => { const k = clamp((A - sg.c0) / sg.l); sg.m.visible = k > 0; sg.m.scale.x = Math.max(k, 1e-3) * sg.l; sg.j.visible = k >= 1; });
+        pads.forEach(p => { const sc = back(clamp((A - p.c) / (U * 2))); p.g.visible = sc > 0; p.g.scale.setScalar(Math.max(sc, 1e-3)); });
+        chips.forEach(p => { const k = clamp((A - p.c) / (U * 3)); p.g.visible = k > 0; p.g.position.z = U * (.16 + (1 - outC(k)) * 3); p.g.scale.setScalar(Math.max(k, 1e-3) ** .5); });
+        const on = clamp((A - L) / (L * .15));
+        pulses.forEach((m, i) => { m.visible = on > 0 && !RM; if (!m.visible) return; const [x, y] = at(strokes[i].pl, ((t * .5 + i * .37) % 1)); m.position.x = x; m.position.y = y; m.scale.setScalar(on); });
+      } };
+    };
+
+    // where each word sits relative to its part, in screen-aligned world units
+    const labels = [[mkMech(), gearG, [.2, -1.7]], [mkAero(), wingG, [0, 1.15]], [mkEEE(), pcbG, [-.3, 1.25]]].map(([L, part, off]) => {
+      L.G.visible = false; scene.add(L.G); return Object.assign(L, { part, off });
+    });
+    const v2 = new T.Vector3();
+    const placeLabels = (a, t) => {
+      root.updateMatrixWorld(true);
+      labels.forEach(L => {
+        L.G.visible = a > 0; if (!L.G.visible) return;
+        L.upd(a, t);
+        L.G.rotation.set(-.12 + mouse.y * .3, -.22 + mouse.x * .45, 0);
+        L.part.getWorldPosition(v); v.x += L.off[0]; v.y += L.off[1]; v.z += .8;
+        v2.copy(v).add({ x: L.hw * 1.08, y: L.hh * 1.6, z: 0 }).project(camera); v.project(camera);
+        const dx = Math.abs(v2.x - v.x), dy = Math.abs(v2.y - v.y);
+        v.x = clamp(v.x, -1 + dx + .05, 1 - dx - .05); v.y = clamp(v.y, -1 + dy + .06, 1 - dy - .06);
+        L.G.position.copy(v.unproject(camera));
+      });
+    };
+
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
     // drag sideways to spin the model; vertical swipes still scroll the page
@@ -512,7 +637,7 @@ footer{padding-top:20px;overflow:hidden}
     let band = [0, 1, 0, 1]; // free space for the model: [top, bottom] with the words in place, then once they've flown off
     let W = 0, H = 0;
     const size = () => {
-      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return; tags.forEach(t => t._w = 0);
+      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
       renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); renderer.setSize(W, H, false);
       camera.aspect = W / H; camera.position.set(0, 0, 17 * Math.max(1, 1.25 / camera.aspect)); camera.updateProjectionMatrix();
       const ie = $('.intro'), ib = ie.offsetTop + ie.offsetHeight, at = $('.wm.b').offsetTop;
@@ -522,7 +647,6 @@ footer{padding-top:20px;overflow:hidden}
     const roGl = new ResizeObserver(size); roGl.observe(cv); size();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => size()));
     const v = new T.Vector3();
-    const anchors = [[gearG, [0, .85, 0]], [wingG, [.3, .25, .8]], [pcbG, [.7, .55, .1]]];
     root.scale.setScalar(1.3);
     // bounding radius of the assembly, closed and fully exploded
     const radiusAt = ex => {
@@ -554,14 +678,9 @@ footer{padding-top:20px;overflow:hidden}
         root.position.copy(v.copy(c0).lerp(c1, e).multiplyScalar(1.3).applyEuler(root.rotation)).negate();
         camera.setViewOffset(W, H, 0, H / 2 - (top + bot) / 2, W, H);
       } else { root.position.set(0, 0, 0); if (camera.view) camera.clearViewOffset(); }
+      // words build as the parts travel out, and take themselves apart again before the closer line
+      placeLabels(Math.min(clamp((p - .47) / .25), 1 - clamp((p - .86) / .12)), t);
       renderer.render(scene, camera);
-      const op = clamp((q - .45) / .25);
-      anchors.forEach(([g, o], i) => {
-        v.set(g.position.x + o[0], g.position.y + o[1], g.position.z + o[2]).applyMatrix4(asm.matrixWorld).project(camera);
-        const tw = tags[i]._w || (tags[i]._w = tags[i].offsetWidth), tx = Math.min(Math.max((v.x + 1) / 2 * W - tw * .1, 8), W - tw - 8);
-        tags[i].style.transform = `translate(${tx.toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) translateY(-50%)`;
-        tags[i].style.opacity = op * (1 - clamp((p - .86) / .12));
-      });
     };
   } catch (err) { three = null; }
   if (!three) cv.hidden = true;
