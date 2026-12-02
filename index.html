@@ -86,12 +86,9 @@ a,button,label{-webkit-tap-highlight-color:transparent}
 .wm.b{bottom:clamp(64px,9vh,110px);right:var(--gutr)}
 #gl{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:pan-y;cursor:grab}
 #gl.drag{cursor:grabbing}
-.intro{position:absolute;z-index:3;right:var(--gutr);top:calc(84px + env(safe-area-inset-top,0px));width:min(320px,40vw);font-size:16px;color:var(--mute);margin:0}
-.intro b{color:var(--ink);font-weight:600}
-.tag{position:absolute;z-index:4;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:8px;white-space:nowrap;opacity:0;font:500 13px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 6px}
-.tag b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-weight:500}
+.wm .eng{display:block;width:max-content;margin:.16em -.42em 0 auto;font-weight:600;font-stretch:100%;letter-spacing:.42em;line-height:1}
 .closer{position:absolute;z-index:3;left:var(--gut);bottom:56px;opacity:0;pointer-events:none;font:700 clamp(28px,4vw,60px)/1.02 var(--wide);font-stretch:115%;letter-spacing:-.03em;text-transform:uppercase;max-width:12ch}
-@media(max-width:720px){.intro{left:var(--gut);right:auto;width:auto;max-width:30ch;top:calc(78px + env(safe-area-inset-top,0px) + clamp(68px,17.5vw,300px)*.9)}.track{height:220svh}}
+@media(max-width:720px){.track{height:220svh}}
 .marq{background:var(--steel);color:var(--bg);overflow:hidden;padding-block:clamp(18px,2.6vw,30px)}
 .marq .row{display:flex;width:max-content}
 .marq span{font-size:clamp(40px,7vw,96px);padding-right:.5em;display:flex;align-items:center;gap:.5em}
@@ -177,7 +174,6 @@ footer{padding-top:20px;overflow:hidden}
 @media(max-width:720px){
   body::after{mix-blend-mode:normal;opacity:.12}
   .wm.b{bottom:calc(28px + env(safe-area-inset-bottom,0px))}
-  .intro{font-size:15px}
   .closer{bottom:auto;top:calc(80px + env(safe-area-inset-top,0px));font-size:clamp(28px,8.4vw,44px)}
   .loghead{grid-template-columns:minmax(0,1fr);gap:4px}
   .loghead h2,.suggest h2{font-size:clamp(30px,11.5vw,64px)}
@@ -210,12 +206,8 @@ footer{padding-top:20px;overflow:hidden}
   <section class="track" id="hero">
     <div class="stage">
       <h1 class="wm wide a" aria-label="Three Axis Engineering">Three</h1>
-      <div class="wm wide b" aria-hidden="true">Axis</div>
-      <p class="intro">Practical projects across <b>mechanical</b>, <b>aero</b> and <b>electrical</b> engineering: designed, built, tested against the theory and documented in full.</p>
-      <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll"></canvas>
-      <div class="tag" id="tx"><b style="background:var(--rose)">X</b>Mechanical</div>
-      <div class="tag" id="ty"><b style="background:var(--blue)">Y</b>Aero</div>
-      <div class="tag" id="tz"><b style="background:var(--sage)">Z</b>Electrical</div>
+      <div class="wm wide b" aria-hidden="true"><span class="ax">Axis</span><span class="eng">Engineering</span></div>
+      <canvas id="gl" aria-label="3D model: a gear, a wing and a circuit board mounted on a block, which separate along the X, Y and Z axes as you scroll. Labels built from gears, airfoils and circuit traces spell Mech, Aero and EEE."></canvas>
       <div class="closer" id="closer">Three disciplines. One workshop.</div>
     </div>
   </section>
@@ -314,7 +306,7 @@ footer{padding-top:20px;overflow:hidden}
 
   $$('.brand').forEach(e => e.textContent = S.brand || 'Three Axis Engineering');
   $$('.owner').forEach(e => e.textContent = S.owner || 'Henry');
-  $('.wm.a').textContent = wm[0]; $('.wm.b').textContent = wm[1] || '';
+  $('.wm.a').textContent = wm[0]; $('.wm.b .ax').textContent = wm[1] || '';
   $('#big').textContent = wm.join(' ');
   $$('.js-yt').forEach(a => { if (S.youtube) a.href = S.youtube; });
   $('#yr').textContent = new Date().getFullYear();
@@ -331,10 +323,13 @@ footer{padding-top:20px;overflow:hidden}
   const fitAll = () => {
     const vw = document.documentElement.clientWidth, g = Math.max(vw * .05, 16), inner = vw - 2 * g;
     const heroMax = vw > 720 ? inner * .66 : inner;
+    const eng = $('.wm.b .eng'); eng.style.display = 'none';
     fitEl($('.wm.a'), heroMax, 300); fitEl($('.wm.b'), heroMax, 300);
     $('.wm.a').style.fontSize = $('.wm.b').style.fontSize = Math.min(parseFloat($('.wm.a').style.fontSize), parseFloat($('.wm.b').style.fontSize)) + 'px';
+    // "Engineering" sits under AXIS, tracked out to the same width, like the logo lockup
+    const bw = $('.wm.b').scrollWidth; eng.style.display = ''; eng.style.fontSize = '100px';
+    eng.style.fontSize = (bw / (eng.scrollWidth / 100 - .42)).toFixed(1) + 'px';
     fitEl($('#big'), inner, 400);
-    if (vw <= 720) $('.intro').style.top = ($('.wm.a').offsetTop + $('.wm.a').offsetHeight + 14) + 'px'; else $('.intro').style.top = '';
   };
   fitAll(); let lastVW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastVW) { lastVW = innerWidth; fitAll(); } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
@@ -381,7 +376,7 @@ footer{padding-top:20px;overflow:hidden}
   });
 
   // ---------- 3D exploded assembly ----------
-  const hero = $('#hero'), cv = $('#gl'), tags = [$('#tx'), $('#ty'), $('#tz')];
+  const hero = $('#hero'), cv = $('#gl');
   let three = null;
   if (window.THREE) try {
     const T = THREE;
@@ -501,6 +496,224 @@ footer{padding-top:20px;overflow:hidden}
       asm.add(g); return { rod, tip };
     });
 
+    // ---------- labels built from parts: AERO, MECH and EEE are each spelt out of a mix of small models ----------
+    const FONT = {
+      M: [[[0, 0], [0, 4], [1.5, 2.1], [3, 4], [3, 0]]],
+      E: [[[3, 4], [0, 4], [0, 0], [3, 0]], [[0, 2], [2.3, 2]]],
+      C: [[[3, 4], [0, 4], [0, 0], [3, 0]]],
+      H: [[[0, 0], [0, 4]], [[3, 0], [3, 4]], [[0, 2], [3, 2]]],
+      A: [[[0, 0], [1.5, 4], [3, 0]], [[.66, 1.75], [2.34, 1.75]]],
+      R: [[[0, 0], [0, 4], [3, 4], [3, 2], [0, 2]], [[1.4, 2], [3, 0]]],
+      O: [[[0, 0], [0, 4], [3, 4], [3, 0], [0, 0]]]
+    };
+    const U = MOB ? .19 : .22, GAP = 1.25; // world units per font unit, gap between letters
+    const strokesOf = word => {
+      const w = word.length * (3 + GAP) - GAP, out = [];
+      [...word].forEach((c, i) => FONT[c].forEach(pl => out.push(pl.map(([x, y]) => [(x + i * (3 + GAP) - w / 2) * U, (y - 2) * U]))));
+      return { out, hw: w * U / 2 + U * 1.6, hh: 2.8 * U };
+    };
+    // points along the strokes, every vertex included, near-duplicates dropped
+    const sample = (strokes, step) => {
+      const pts = [];
+      strokes.forEach(pl => { for (let i = 1; i < pl.length; i++) {
+        const [x0, y0] = pl[i - 1], [x1, y1] = pl[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step)), a = Math.atan2(y1 - y0, x1 - x0);
+        for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n; if (!pts.some(p => Math.hypot(p.x - x, p.y - y) < step * .55)) pts.push({ x, y, a }); }
+      } });
+      return pts;
+    };
+    const back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+    const outC = x => 1 - (1 - x) ** 3;
+    const stag = (a, i, n, w = .28) => clamp((a * (1 + w) - i / n) / w); // staggered 0..1 per item
+    let seed = 11; const rr = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+    // parts are merged into one vertex-coloured mesh each, so a word costs a few dozen draw calls
+    const VC = new T.MeshStandardMaterial({ vertexColors: true, roughness: .82, metalness: .02 });
+    const _q = new T.Quaternion(), _e = new T.Euler(), _p = new T.Vector3(), _s = new T.Vector3();
+    const P = (g, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => [g, c, new T.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz))];
+    const merge = parts => {
+      const gs = parts.map(([g, c, mx]) => { const h = g.index ? g.toNonIndexed() : g.clone(); h.applyMatrix4(mx); return [h, new T.Color(c).convertSRGBToLinear()]; });
+      const n = gs.reduce((s, [h]) => s + h.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
+      let o = 0;
+      gs.forEach(([h, c]) => { const k = h.attributes.position.count; pos.set(h.attributes.position.array, o * 3); nor.set(h.attributes.normal.array, o * 3); for (let i = o; i < o + k; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } o += k; h.dispose(); });
+      const out = new T.BufferGeometry();
+      out.setAttribute('position', new T.BufferAttribute(pos, 3)); out.setAttribute('normal', new T.BufferAttribute(nor, 3)); out.setAttribute('color', new T.BufferAttribute(col, 3));
+      out.computeBoundingSphere(); return out;
+    };
+    const PI = Math.PI, HP = PI / 2;
+    const cyl = (r, h, s = 16, rt = r) => new T.CylinderGeometry(rt, r, h, s); // axis y
+    const box = (x, y, z) => new T.BoxGeometry(x, y, z);
+    const sph = (r, s = 12) => new T.SphereGeometry(r, s, Math.round(s * .7));
+    const dome = r => new T.SphereGeometry(r, 14, 6, 0, PI * 2, 0, HP);
+    const tor = (R, r, s = 24, rs = 8) => new T.TorusGeometry(R, r, rs, s);
+    const cone = (r, h, s = 16) => new T.ConeGeometry(r, h, s);
+    const ext = (sh, d, bev = .012) => { const g = new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 1, curveSegments: 10 }); g.translate(0, 0, -d / 2); return g; };
+    const gearSh = (tn, R, hole = .3) => {
+      const s = new T.Shape();
+      for (let i = 0; i < tn; i++) {
+        const a = i / tn * PI * 2, w = PI / tn;
+        [[-w * .55, R * .8], [-w * .3, R], [w * .3, R], [w * .55, R * .8], [w * 1.45, R * .8]].forEach(([o, r], j) => { const x = r * Math.cos(a + o), y = r * Math.sin(a + o); i + j ? s.lineTo(x, y) : s.moveTo(x, y); });
+      }
+      const h = new T.Path(); h.absarc(0, 0, R * hole, 0, PI * 2, true); s.holes.push(h); return s;
+    };
+    const polySh = (n, R, hole) => { const s = new T.Shape(); for (let i = 0; i <= n; i++) { const a = i / n * PI * 2 + PI / n; i ? s.lineTo(R * Math.cos(a), R * Math.sin(a)) : s.moveTo(R * Math.cos(a), R * Math.sin(a)); } if (hole) { const h = new T.Path(); h.absarc(0, 0, hole, 0, PI * 2, true); s.holes.push(h); } return s; };
+    const ringSh = (R, r) => { const s = new T.Shape(); s.absarc(0, 0, R, 0, PI * 2, false); const h = new T.Path(); h.absarc(0, 0, r, 0, PI * 2, true); s.holes.push(h); return s; };
+    class Helix extends T.Curve { constructor(n, r, l) { super(); Object.assign(this, { n, r, l }); } getPoint(u, o = new T.Vector3()) { const a = u * this.n * PI * 2; return o.set((u - .5) * this.l, Math.cos(a) * this.r, Math.sin(a) * this.r); } }
+    const XR = -HP; // rotate a y-axis primitive onto x
+
+    // palette: matte, from the brand colours
+    const C = { cr: 0xEEE8DE, sl: 0xA9B4C2, st: 0x8E99A8, dk: 0x2B2E33, ty: 0x3A3D42, gd: 0xD8C79E, b1: 0x4F7DA8, b2: 0x6A93BA, b3: 0x3E6A93, r1: 0xD1928B, r2: 0xC1666B, r3: 0xC9837C, sg: 0x659157, cu: 0xC28E5C, bl: 0xCC8B86, sb: 0x456990, bg: 0xD9C7A6 };
+
+    // each part fits roughly in a unit circle; x is "forward" for long parts
+    const AERO_PARTS = {
+      rocket: { long: 1, g: merge([P(cyl(.13, .55), C.cr, 0, 0, 0, 0, 0, XR), P(cone(.13, .28), C.b1, .415, 0, 0, 0, 0, XR), P(cyl(.136, .06), C.r2, .2, 0, 0, 0, 0, XR),
+        P(box(.2, .16, .025), C.b1, -.2, .17, 0), P(box(.2, .16, .025), C.b1, -.2, -.17, 0), P(box(.2, .025, .16), C.b1, -.2, 0, .17), P(cyl(.1, .12, 16, .07), C.st, -.335, 0, 0, 0, 0, XR)]) },
+      booster: { long: 1, g: merge([P(cyl(.1, .72), C.cr, 0, 0, 0, 0, 0, XR), P(cyl(.103, .07), C.b3, .2, 0, 0, 0, 0, XR), P(cyl(.103, .07), C.b3, -.18, 0, 0, 0, 0, XR), P(cone(.1, .2), C.b3, .46, 0, 0, 0, 0, XR), P(cyl(.12, .12, 16, .07), C.st, -.42, 0, 0, 0, 0, XR)]) },
+      plane: { long: 1, g: merge([P(cyl(.08, .7), C.cr, 0, 0, 0, 0, 0, XR), P(sph(.08), C.cr, .35, 0, 0, 0, 0, 0, 1.8, 1, 1), P(cone(.08, .22), C.cr, -.46, 0, 0, 0, 0, HP),
+        P(box(.2, .46, .03), C.b1, -.02, .24, 0, 0, 0, .32), P(box(.2, .46, .03), C.b1, -.02, -.24, 0, 0, 0, -.32), P(box(.12, .34, .025), C.b1, -.42, 0, 0), P(box(.14, .025, .17), C.b1, -.44, 0, .09),
+        P(cyl(.04, .15), C.st, .06, .2, -.05, 0, 0, XR), P(cyl(.04, .15), C.st, .06, -.2, -.05, 0, 0, XR)]) },
+      drone: { g: merge([P(box(.26, .26, .09), C.b3), P(box(.66, .05, .04), C.sl, 0, 0, 0, 0, 0, PI / 4), P(box(.66, .05, .04), C.sl, 0, 0, 0, 0, 0, -PI / 4),
+        ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => P(cyl(.05, .08), C.dk, a * .23, b * .23, .04, HP)), P(sph(.05), C.dk, .14, 0, -.03)]),
+        kids: [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => ({ g: merge([P(box(.34, .045, .012), C.sl)]), p: [a * .23, b * .23, .09] })),
+        upd: (o, t) => o.kids.forEach((k, i) => { k.rotation.z = t * (i % 2 ? 14 : -14); }) },
+      prop: { spin: 6, g: merge([P(cone(.07, .14), C.cr, 0, 0, .06, HP), P(cyl(.09, .05), C.st, 0, 0, 0, HP), ...[0, 1, 2].map(k => P(box(.4, .1, .02), C.b1, Math.cos(k * 2.0944) * .22, Math.sin(k * 2.0944) * .22, 0, 0, 0, k * 2.0944))]) },
+      satellite: { long: 1, g: merge([P(box(.22, .22, .22), C.gd), P(box(.34, .22, .02), C.b3, .36, 0, 0), P(box(.34, .22, .02), C.b3, -.36, 0, 0), P(cyl(.015, .16), C.sl, .15, 0, 0, 0, 0, XR), P(cyl(.015, .16), C.sl, -.15, 0, 0, 0, 0, XR),
+        P(dome(.12), C.cr, 0, 0, .11, HP), P(cyl(.012, .2), C.sl, 0, .2, 0)]), upd: (o, t) => { o.m.rotation.x = o.rx + Math.sin(t * .8 + o.ph) * .35; } },
+      jet: { long: 1, g: merge([P(cyl(.17, .5), C.cr, 0, 0, 0, 0, 0, XR), P(tor(.155, .035), C.b1, .25, 0, 0, 0, HP), P(cyl(.14, .02, 20), C.dk, .235, 0, 0, 0, 0, XR), P(cone(.06, .12), C.st, .3, 0, 0, 0, 0, XR), P(cone(.11, .18), C.st, -.33, 0, 0, 0, 0, HP), P(box(.3, .03, .14), C.b1, 0, 0, .2)]) }
+    };
+    const MECH_PARTS = {
+      gearS: { spin: 1.6, g: merge([P(ext(gearSh(8, .4), .16), C.r1)]) },
+      gearM: { spin: 1.1, g: merge([P(ext(gearSh(12, .46, .22), .16), C.r2), P(cyl(.1, .2), C.cr, 0, 0, 0, HP)]) },
+      gearL: { spin: .7, g: (() => { const s = gearSh(18, .52, .14); for (let k = 0; k < 5; k++) { const h = new T.Path(), a = k / 5 * PI * 2; h.absarc(Math.cos(a) * .27, Math.sin(a) * .27, .07, 0, PI * 2, true); s.holes.push(h); } return merge([P(ext(s, .16), C.r3)]); })() },
+      motor: { long: 1, g: merge([P(cyl(.2, .44), C.r2, 0, 0, 0, 0, 0, XR), P(cyl(.205, .06), C.cr, .23, 0, 0, 0, 0, XR), P(cyl(.205, .06), C.sl, -.23, 0, 0, 0, 0, XR), P(cyl(.06, .03), C.cr, .27, 0, 0, 0, 0, XR),
+        P(box(.05, .06, .03), C.st, -.28, .08, 0), P(box(.05, .06, .03), C.st, -.28, -.08, 0), P(cyl(.03, .14), C.st, .33, 0, 0, 0, 0, XR)]),
+        kids: [{ g: merge([P(ext(gearSh(8, .1, .25), .06), C.r1, 0, 0, 0, 0, HP)]), p: [.42, 0, 0] }], upd: (o, t) => { o.kids[0].rotation.x = t * 8; } },
+      wheel: { spin: -1.4, g: merge([P(tor(.32, .11, 28), C.ty), P(tor(.21, .03, 24), C.r1), P(cyl(.08, .16), C.r2, 0, 0, 0, HP), ...[0, 1, 2, 3, 4].map(k => P(box(.2, .045, .04), C.r1, Math.cos(k * 1.2566) * .14, Math.sin(k * 1.2566) * .14, 0, 0, 0, k * 1.2566))]) },
+      hydraulic: { long: 1, g: merge([P(cyl(.12, .5), C.r2, -.08, 0, 0, 0, 0, XR), P(cyl(.13, .06), C.cr, .18, 0, 0, 0, 0, XR), P(cyl(.13, .06), C.cr, -.34, 0, 0, 0, 0, XR), P(tor(.06, .025, 16), C.sl, -.43, 0, 0),
+        P(cyl(.03, .08), C.st, -.24, .14, 0), P(cyl(.03, .08), C.st, .1, .14, 0)]),
+        kids: [{ g: merge([P(cyl(.04, .34), C.st, .17, 0, 0, 0, 0, XR), P(tor(.055, .022, 16), C.sl, .37, 0, 0)]), p: [.12, 0, 0] }], upd: (o, t) => { o.kids[0].position.x = .02 + (.5 + .5 * Math.sin(t * 1.6 + o.ph)) * .14; } },
+      spring: { long: 1, g: merge([P(new T.TubeGeometry(new Helix(6, .13, .72), 90, .026, 6), C.st), P(cyl(.15, .03), C.r2, .38, 0, 0, 0, 0, XR), P(cyl(.15, .03), C.r2, -.38, 0, 0, 0, 0, XR)]),
+        upd: (o, t) => { o.m.scale.x = o.sc * (.86 + .14 * Math.sin(t * 2.4 + o.ph)); } },
+      bearing: { spin: .9, g: merge([P(ext(ringSh(.4, .3), .14), C.sl), P(ext(ringSh(.2, .11), .14), C.sl), ...[...Array(8)].map((_, k) => P(sph(.05, 10), C.st, Math.cos(k * PI / 4) * .25, Math.sin(k * PI / 4) * .25, 0))]) },
+      nut: { spin: .5, g: merge([P(ext(polySh(6, .3, .14), .18), C.st)]) },
+      bolt: { long: 1, g: merge([P(ext(polySh(6, .15), .12), C.st, -.3, 0, 0, 0, HP), P(cyl(.07, .5), C.sl, .02, 0, 0, 0, 0, XR), ...[0, 1, 2, 3, 4, 5].map(k => P(tor(.072, .014, 14, 5), C.st, -.12 + k * .06, 0, 0, 0, HP))]) }
+    };
+
+    // AERO and MECH: pick a varied part for each point on the strokes (never the same twice running)
+    const mkParts = (word, lib, weights, step, fly) => {
+      const { out, hw, hh } = strokesOf(word), pts = sample(out, step), G = new T.Group(), names = Object.keys(weights);
+      const bag = names.flatMap(n => Array(weights[n]).fill(n));
+      let prev = '';
+      const it = pts.map((p, i) => {
+        let n; do n = bag[Math.floor(rr() * bag.length)]; while (n === prev); prev = n;
+        const L = lib[n], m = new T.Mesh(L.g, VC), sc = step * (1.3 + rr() * .3) * (n === 'gearS' ? .8 : n === 'gearL' ? 1.2 : 1);
+        const kids = (L.kids || []).map(k => { const c = new T.Mesh(k.g, VC); c.position.set(...k.p); m.add(c); return c; });
+        G.add(m);
+        const flip = L.long && rr() < .35 ? PI : 0;
+        return { m, kids, L, p, sc, rz: L.long ? p.a + flip : rr() * PI * 2, rx: (rr() - .5) * .5, ry: (rr() - .5) * .6, ph: rr() * 6, dir: rr() < .5 ? 1 : -1 };
+      });
+      return { G, hw, hh, upd: (a, t) => it.forEach((o, i) => {
+        const k = stag(a, i, it.length, fly ? .34 : .28), e = fly ? outC(k) : back(k), tt = RM ? 0 : t;
+        o.m.visible = k > 0; if (!o.m.visible) return;
+        o.m.scale.setScalar(o.sc * (fly ? .3 + .7 * e : Math.max(e, 1e-3)));
+        o.m.position.set(o.p.x - (fly ? (1 - e) * 1.2 : 0), o.p.y + (fly ? (1 - e) * .2 : 0), 0);
+        o.m.rotation.set(o.rx, o.ry, o.rz + (fly ? (1 - e) * .8 : 0) + (o.L.spin ? o.dir * o.L.spin * (tt + a * 3) : 0) + (fly && !o.L.spin ? Math.sin(tt * 2 - o.p.x * 5) * .06 : 0));
+        if (o.L.upd) o.L.upd(o, tt);
+      }) };
+    };
+    const mkAero = () => mkParts('AERO', AERO_PARTS, { rocket: 3, booster: 2, plane: 3, drone: 2, prop: 2, satellite: 2, jet: 2 }, U * (MOB ? .95 : .85), true);
+    const mkMech = () => mkParts('MECH', MECH_PARTS, { gearS: 2, gearM: 2, gearL: 2, motor: 2, wheel: 2, hydraulic: 2, spring: 2, bearing: 2, nut: 1, bolt: 1 }, U * (MOB ? .95 : .85), false);
+
+    // EEE: copper traces route out letter by letter, pads pop at the ends, then a mix of components drops on and current flows
+    const ledMat = () => new T.MeshBasicMaterial({ color: 0xff6b5e });
+    const EEE_PARTS = [
+      { n: 'resistor', g: merge([P(cyl(.15, .56), C.bg, 0, 0, .16, 0, 0, XR), P(sph(.17), C.bg, .27, 0, .16, 0, 0, 0, .7, 1, 1), P(sph(.17), C.bg, -.27, 0, .16, 0, 0, 0, .7, 1, 1),
+        ...[[-.17, 0x8B5A3C], [-.07, C.dk], [.03, C.r2], [.18, C.gd]].map(([x, c]) => P(cyl(.158, .05), c, x, 0, .16, 0, 0, XR)), P(cyl(.025, .22), C.sl, .45, 0, .08, 0, 0, XR), P(cyl(.025, .22), C.sl, -.45, 0, .08, 0, 0, XR)]) },
+      { n: 'electrolytic', g: merge([P(cyl(.24, .5), C.sb, 0, 0, .25, HP), P(cyl(.235, .02), C.sl, 0, 0, .51, HP), P(box(.1, .02, .46), C.sl, 0, -.24, .25)]) },
+      { n: 'ceramic', g: merge([P(cyl(.22, .09), C.bl, 0, 0, .3, HP), P(cyl(.02, .22), C.sl, -.08, 0, .12, HP), P(cyl(.02, .22), C.sl, .08, 0, .12, HP)]) },
+      { n: 'toroid', g: merge([P(tor(.22, .1, 24), C.dk, 0, 0, .14), ...[...Array(12)].map((_, k) => { const a = k / 12 * PI * 2; return P(tor(.115, .022, 10, 5).rotateX(HP).rotateZ(a + HP), C.cu, Math.cos(a) * .22, Math.sin(a) * .22, .14); })]) },
+      { n: 'transformer', g: merge([P(box(.74, .1, .26), C.sl, 0, .25, .14), P(box(.74, .1, .26), C.sl, 0, -.25, .14), ...[-.32, 0, .32].map(x => P(box(.1, .5, .26), C.sl, x, 0, .14)), P(cyl(.13, .36), C.cu, -.32, 0, .14), P(cyl(.13, .36), C.cu, .32, 0, .14)]) },
+      { n: 'servo', g: merge([P(box(.66, .36, .3), C.sb, 0, 0, .15), P(box(.92, .3, .05), C.sb, 0, 0, .23), P(cyl(.1, .08), C.cr, .17, 0, .33, HP)]),
+        kids: [{ g: merge([P(box(.46, .08, .03), C.cr), P(cyl(.025, .035), C.sl, .19, 0, .02, HP)]), p: [.17, 0, .38] }], upd: (o, t) => { o.kids[0].rotation.z = Math.sin(t * 1.5 + o.ph) * .9; } },
+      { n: 'led', g: merge([P(cyl(.17, .04), C.r2, 0, 0, .06, HP), P(cyl(.02, .2), C.sl, -.06, 0, .02, HP), P(cyl(.02, .2), C.sl, .06, 0, .02, HP)]),
+        kids: [{ g: merge([P(cyl(.14, .24), 0xffffff, 0, 0, .2, HP), P(dome(.14), 0xffffff, 0, 0, .32, HP)]), mat: ledMat, p: [0, 0, 0] }],
+        upd: (o, t) => { o.kids[0].material.color.setHex(RM || Math.sin(t * 5 + o.ph * 3) > -.2 ? 0xff6b5e : 0x8a3a35); } },
+      { n: 'ic', g: merge([P(box(.66, .4, .14), C.dk, 0, 0, .14), ...[-.24, -.08, .08, .24].flatMap(x => [P(box(.06, .12, .16), C.sl, x, .22, .07), P(box(.06, .12, .16), C.sl, x, -.22, .07)]), P(sph(.035, 8), C.cr, -.24, .1, .21)]) },
+      { n: 'diode', g: merge([P(cyl(.11, .42), C.dk, 0, 0, .13, 0, 0, XR), P(cyl(.115, .06), C.sl, .14, 0, .13, 0, 0, XR), P(cyl(.025, .24), C.sl, .33, 0, .06, 0, 0, XR), P(cyl(.025, .24), C.sl, -.33, 0, .06, 0, 0, XR)]) },
+      { n: 'transistor', g: merge([P(new T.CylinderGeometry(.17, .17, .34, 16, 1, false, 0, PI), C.dk, 0, 0, .3, HP), P(box(.34, .02, .34), C.dk, 0, 0, .3, HP, 0, 0), ...[-.1, 0, .1].map(x => P(cyl(.018, .2), C.sl, x, 0, .07, HP))]) }
+    ];
+    const mkEEE = () => {
+      const { out, hw, hh } = strokesOf('EEE'), G = new T.Group(), tw = U * .42;
+      const tg = new T.BoxGeometry(1, tw, U * .12).translate(.5, 0, 0), jg = new T.CylinderGeometry(tw / 2, tw / 2, U * .12, 16).rotateX(HP);
+      const pad = merge([P(cyl(U * .5, U * .16, 24), C.gd, 0, 0, 0, HP), P(cyl(U * .2, U * .2, 16), C.dk, 0, 0, .01, HP)]);
+      const mT = M(C.sg);
+      let L = 0, ci = 0; const segs = [], pads = [], comps = [], strokes = [];
+      out.forEach(pl => {
+        pads.push({ x: pl[0][0], y: pl[0][1], c: L });
+        for (let i = 1; i < pl.length; i++) {
+          const [x0, y0] = pl[i - 1], [x1, y1] = pl[i], l = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0);
+          const m = new T.Mesh(tg, mT); m.position.set(x0, y0, 0); m.rotation.z = a; G.add(m);
+          const j = new T.Mesh(jg, mT); j.position.set(x1, y1, 0); G.add(j);
+          segs.push({ m, j, c0: L, l });
+          const nc = l > 3.5 * U ? 2 : l > 1.8 * U ? 1 : 0;
+          for (let k = 1; k <= nc; k++) { const f = k / (nc + 1); comps.push({ x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, a, c: L + l * f + U, L: EEE_PARTS[ci++ % EEE_PARTS.length] }); }
+          L += l;
+        }
+        strokes.push(pl);
+        pads.push({ x: pl[pl.length - 1][0], y: pl[pl.length - 1][1], c: L });
+      });
+      pads.forEach(p => { p.g = new T.Mesh(pad, VC); p.g.position.set(p.x, p.y, 0); G.add(p.g); });
+      comps.forEach(p => {
+        p.m = new T.Mesh(p.L.g, VC); p.sc = U * 1.35; p.ph = rr() * 6; p.m.rotation.z = p.a + (p.L.n === 'electrolytic' || p.L.n === 'toroid' ? rr() * 6 : 0);
+        p.kids = (p.L.kids || []).map(k => { const c = new T.Mesh(k.g, k.mat ? k.mat() : VC); c.position.set(...k.p); p.m.add(c); return c; });
+        G.add(p.m);
+      });
+      const pulses = strokes.map(() => { const m = new T.Mesh(new T.SphereGeometry(U * .17, 12, 10), glow(0xfff0a8)); m.position.z = U * .12; G.add(m); return m; });
+      const at = (pl, u) => { // point at fraction u along a polyline
+        const ls = []; let tot = 0; for (let i = 1; i < pl.length; i++) { ls.push(Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1])); tot += ls[i - 1]; }
+        let d = u * tot; for (let i = 0; i < ls.length; i++) { if (d <= ls[i] || i === ls.length - 1) { const f = d / ls[i]; return [pl[i][0] + (pl[i + 1][0] - pl[i][0]) * f, pl[i][1] + (pl[i + 1][1] - pl[i][1]) * f]; } d -= ls[i]; }
+      };
+      return { G, hw, hh, upd: (a, t) => {
+        const A = a * L * 1.3, tt = RM ? 0 : t;
+        segs.forEach(sg => { const k = clamp((A - sg.c0) / sg.l); sg.m.visible = k > 0; sg.m.scale.x = Math.max(k, 1e-3) * sg.l; sg.j.visible = k >= 1; });
+        pads.forEach(p => { const sc = back(clamp((A - p.c) / (U * 2))); p.g.visible = sc > 0; p.g.scale.setScalar(Math.max(sc, 1e-3)); });
+        comps.forEach(p => {
+          const k = clamp((A - p.c) / (U * 3)); p.m.visible = k > 0; if (!k) return;
+          p.m.position.set(p.x, p.y, U * .05 + (1 - outC(k)) * U * 3); p.m.scale.setScalar(p.sc * Math.max(k, 1e-3) ** .5);
+          if (p.L.upd) p.L.upd(p, tt);
+        });
+        const on = clamp((A - L) / (L * .15));
+        pulses.forEach((m, i) => { m.visible = on > 0 && !RM; if (!m.visible) return; const [x, y] = at(strokes[i], (tt * .5 + i * .37) % 1); m.position.x = x; m.position.y = y; m.scale.setScalar(on); });
+      } };
+    };
+
+    // each word sits beside its part, pushed out from the hub so it clears the model, then kept on screen
+    const labels = [[mkMech(), gearG, 1.05, [[.55, -1], [-.5, 1]]], [mkAero(), wingG, 1.1, [[1, -.25], [-.6, -1]]], [mkEEE(), pcbG, .85, [[-.5, -1], [-.15, -1]]]].map(([L, part, r, pref]) => {
+      L.G.visible = false; scene.add(L.G); return Object.assign(L, { part, r, pref });
+    });
+    const v2 = new T.Vector3(), v3 = new T.Vector3(), hub = new T.Vector3();
+    const toPx = q => [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H];
+    const placeLabels = (a, t) => {
+      root.updateMatrixWorld(true);
+      const ce = $('#closer'), cr = +ce.style.opacity > 0 ? { left: ce.offsetLeft, right: ce.offsetLeft + ce.offsetWidth, top: ce.offsetTop, bottom: ce.offsetTop + ce.offsetHeight } : null;
+      asm.getWorldPosition(hub).project(camera); const [hx, hy] = toPx(hub), port = camera.aspect < .8 ? 1 : 0;
+      labels.forEach(L => {
+        L.G.visible = a > 0; if (!L.G.visible) return;
+        L.upd(a, t);
+        L.G.rotation.set(-.12 + mouse.y * .3, -.22 + mouse.x * .45, 0);
+        L.part.getWorldPosition(v); v.z += .8;
+        v2.copy(v).add({ x: L.r * 1.3, y: 0, z: 0 }).project(camera); v3.copy(v).add({ x: L.hw, y: L.hh, z: 0 }).project(camera); v.project(camera);
+        const [px, py] = toPx(v), rp = Math.abs(v2.x - v.x) / 2 * W, lw = Math.abs(v3.x - v.x) / 2 * W, lh = Math.abs(v3.y - v.y) / 2 * H;
+        let dx = px - hx, dy = py - hy; const dl = Math.hypot(dx, dy) || 1, [fx, fy] = L.pref[port];
+        dx = dx / dl * .5 + fx; dy = dy / dl * .5 + fy; const nl = Math.hypot(dx, dy) || 1; dx /= nl; dy /= nl;
+        const d = rp + lw * Math.abs(dx) + lh * Math.abs(dy) + 10;
+        const tx = clamp(px + dx * d, lw + 24, W - lw - 24); let ty = clamp(py + dy * d, lh + 70, H - lh - 24);
+        // keep clear of the "Three disciplines" line once it shows
+        if (cr && tx - lw < cr.right && tx + lw > cr.left && ty - lh < cr.bottom && ty + lh > cr.top) ty = cr.top > H / 2 ? cr.top - lh - 8 : cr.bottom + lh + 8;
+        v.set(tx / W * 2 - 1, 1 - ty / H * 2, v.z).unproject(camera);
+        L.G.position.copy(v);
+      });
+    };
+
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
     addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
     // drag sideways to spin the model; vertical swipes still scroll the page
@@ -512,17 +725,16 @@ footer{padding-top:20px;overflow:hidden}
     let band = [0, 1, 0, 1]; // free space for the model: [top, bottom] with the words in place, then once they've flown off
     let W = 0, H = 0;
     const size = () => {
-      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return; tags.forEach(t => t._w = 0);
+      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
       renderer.setPixelRatio(Math.min(devicePixelRatio, MOB ? 1.5 : 2)); renderer.setSize(W, H, false);
       camera.aspect = W / H; camera.position.set(0, 0, 17 * Math.max(1, 1.25 / camera.aspect)); camera.updateProjectionMatrix();
-      const ie = $('.intro'), ib = ie.offsetTop + ie.offsetHeight, at = $('.wm.b').offsetTop;
+      const ie = $('.wm.a'), ib = ie.offsetTop + ie.offsetHeight + 8, at = $('.wm.b').offsetTop;
       const cl = $('.closer');
-      band = [ib + 6, at - 2, cl.offsetTop + cl.offsetHeight + 8, H - 24];
+      band = [ib + 6, at - 2, ...(cl.offsetTop > H / 2 ? [76, cl.offsetTop - 8] : [cl.offsetTop + cl.offsetHeight + 8, H - 24])]; // after the words leave: the space beside the closer line
     };
     const roGl = new ResizeObserver(size); roGl.observe(cv); size();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(() => size()));
     const v = new T.Vector3();
-    const anchors = [[gearG, [0, .85, 0]], [wingG, [.3, .25, .8]], [pcbG, [.7, .55, .1]]];
     root.scale.setScalar(1.3);
     // bounding radius of the assembly, closed and fully exploded
     const radiusAt = ex => {
@@ -545,29 +757,25 @@ footer{padding-top:20px;overflow:hidden}
       root.rotation.x = .42 + mouse.y * .25 + (RM ? 0 : Math.sin(t * .4) * .03);
       if (spin.id === null) { spin.yaw += spin.v; spin.v *= .94; }
       root.rotation.y = -.72 + spin.yaw + mouse.x * .5 - q * .5 + (RM ? 0 : Math.sin(t * .27) * .06);
+      const la = Math.min(clamp((p - .47) / .25), 1 - clamp((p - .86) / .12)); // how built the words are
       if (camera.aspect < .8) {
-        // portrait: size the model to the free band between the intro and AXIS, growing to the whole stage as the words leave
+        // portrait: size the model to the free band between THREE and AXIS, growing to the whole stage as the words leave
         const top = band[0] + (band[2] - band[0]) * fe, bot = band[1] + (band[3] - band[1]) * fe;
         const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect);
-        const ang = Math.min(vf * (bot - top) / H, hf * .96), rad = (r0 + (r1 - r0) * e) * .82;
+        const ang = Math.min(vf * (bot - top) / H, hf * .96), rad = (r0 + (r1 - r0) * e) * (.82 + .24 * la); // pull back a little to make room for the words
         camera.position.z = rad / Math.sin(ang / 2);
         root.position.copy(v.copy(c0).lerp(c1, e).multiplyScalar(1.3).applyEuler(root.rotation)).negate();
         camera.setViewOffset(W, H, 0, H / 2 - (top + bot) / 2, W, H);
       } else { root.position.set(0, 0, 0); if (camera.view) camera.clearViewOffset(); }
+      // words build as the parts travel out, and take themselves apart again before the closer line
+      placeLabels(la, t);
       renderer.render(scene, camera);
-      const op = clamp((q - .45) / .25);
-      anchors.forEach(([g, o], i) => {
-        v.set(g.position.x + o[0], g.position.y + o[1], g.position.z + o[2]).applyMatrix4(asm.matrixWorld).project(camera);
-        const tw = tags[i]._w || (tags[i]._w = tags[i].offsetWidth), tx = Math.min(Math.max((v.x + 1) / 2 * W - tw * .1, 8), W - tw - 8);
-        tags[i].style.transform = `translate(${tx.toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) translateY(-50%)`;
-        tags[i].style.opacity = op * (1 - clamp((p - .86) / .12));
-      });
     };
   } catch (err) { three = null; }
   if (!three) cv.hidden = true;
 
   // ---------- frame loop ----------
-  const stage = $('.stage'), intro = $('.intro'), hdr = $('#hdr'), closer = $('#closer'), wa = $('.wm.a'), wb = $('.wm.b');
+  const stage = $('.stage'), hdr = $('#hdr'), closer = $('#closer'), wa = $('.wm.a'), wb = $('.wm.b');
   let lastY = scrollY, vel = 0;
   const t0 = performance.now();
   const frame = now => {
@@ -579,7 +787,7 @@ footer{padding-top:20px;overflow:hidden}
       closer.style.opacity = clamp((p - .6) / .15);
       closer.style.transform = `translateY(${(1 - clamp((p - .6) / .15)) * 24}px)`;
       wa.style.transform = `translateY(${-fe * 160}px)`; wb.style.transform = `translateY(${fe * 160}px)`;
-      wa.style.opacity = wb.style.opacity = intro.style.opacity = 1 - fe;
+      wa.style.opacity = wb.style.opacity = 1 - fe;
     }
     hdr.classList.toggle('solid', r.bottom < innerHeight + 2);
     const dy = scrollY - lastY; lastY = scrollY; vel += (Math.abs(dy) - vel) * .1;
