@@ -931,12 +931,14 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
         P(box(.02, .03, .05), C.gd, .225, .03, .07), P(box(.02, .03, .05), C.gd, .225, .03, -.07), P(box(.02, .03, .2), C.dk, -.225, .01)]), VC));
       [[.14, .12], [.14, -.12], [-.14, .12], [-.14, -.12]].forEach(([x, z]) => { const w = new T.Mesh(merge([P(cyl(.06, .045, 16), C.dk, 0, 0, 0, HP), P(cyl(.03, .05, 10), C.sl, 0, 0, 0, HP)]), VC); w.position.set(x, -.04, z); car.add(w); wheels.push(w); });
       rods[0].tip.visible = false; asm.add(car);
-      // EEE: an electrical signal leads the Z axis: a spark with flickering arcs, then pulses run down the line to the board
-      const spark = new T.Group(), core = new T.Mesh(sph(.055, 14), glowM(0xFFF0A8)), halo = new T.Mesh(sph(.11, 14), glowM(0xFFD36B));
-      spark.add(core, halo);
-      const arcs = [...Array(5)].map((_, i) => { const m = new T.Mesh(merge([P(box(.012, .07, .012), C.gd, 0, .04, 0, 0, 0, .5), P(box(.012, .07, .012), C.gd, .015, .1, 0, 0, 0, -.5)]), glowM(0xFFE27A)); m.rotation.set(rr() * TAU, rr() * TAU, rr() * TAU); spark.add(m); return m; });
-      rods[2].tip.visible = false; asm.add(spark);
-      const zp = [0, 1, 2].map(() => { const m = new T.Mesh(sph(.035, 10), glowM(0xFFF0A8)); asm.add(m); return m; });
+      // EEE: a battery leads the Z axis, about the size of the rocket and the car, and sends charge packets back down the wire to the board
+      const batt = new T.Group();
+      batt.add(new T.Mesh(merge([P(cyl(.095, .3, 24), C.sg, 0, 0, .02, HP), P(cyl(.097, .1, 24), C.dk, 0, 0, -.16, HP), P(cyl(.09, .02, 24), C.sl, 0, 0, -.22, HP),
+        P(cyl(.09, .02, 24), C.sl, 0, 0, .18, HP), P(cyl(.035, .04, 14), C.sl, 0, 0, .21, HP),
+        P(box(.012, .07, .012), C.wh, 0, .097, .09, HP), P(box(.07, .012, .012), C.wh, 0, .097, .09, HP), P(box(.07, .012, .012), C.wh, 0, .097, -.16, HP)]), VC));
+      const cells = [0, 1, 2].map(i => { const m = new T.Mesh(box(.05, .012, .05), glowM(0xB9D6AC)); m.position.set(0, .1, -.04 + i * .07); batt.add(m); return m; }); // charge level
+      rods[2].tip.visible = false; asm.add(batt);
+      const zp = [0, 1, 2, 3].map(() => { const m = new T.Mesh(sph(.032, 12), glowM(0xF2C98B)); m.scale.z = 1.9; asm.add(m); return m; });
       let lastX = 0;
 
       const cl = new T.Vector3(), cw = new T.Vector3(), bx = new T.Vector3(), by = new T.Vector3(), bz = new T.Vector3(), mx = new T.Matrix4(), bb = new T.Box3();
@@ -955,10 +957,10 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
         flame.visible = !RM; flame.scale.y = (Ly > lastL + 1e-4 ? 1.5 : .7) * (1 + .2 * Math.sin(t * 40)); lastL = Ly;
         const Lx = rods[0].rod.scale.y, Lz = rods[2].rod.scale.y;
         car.position.set(Lx + .12, .1, 0); wheels.forEach(w => { w.rotation.z = -Lx / .06; }); lastX = Lx;
-        spark.position.set(0, 0, Lz + .08);
-        halo.material.opacity = .25 + .2 * Math.sin(t * 23) * Math.sin(t * 7); halo.scale.setScalar(1 + .15 * Math.sin(t * 17));
-        arcs.forEach((m, i) => { m.visible = !RM && Math.sin(t * (13 + i * 3) + i * 2) > .2; if (m.visible) m.rotation.z += .7; });
-        zp.forEach((m, i) => { const u = (clk * .55 + i / 3) % 1; m.visible = !!run; m.position.set(0, 0, .2 + u * (Lz - .3)); m.material.opacity = Math.sin(u * PI); });
+        batt.position.set(0, 0, Lz + .2);
+        cells.forEach((m, i) => { m.material.opacity = run ? (((clk * 1.2) % 3) > i ? 1 : .25) : .25; });
+        // packets leave the battery and run back down the wire, through the board, towards the origin
+        zp.forEach((m, i) => { const u = (clk * .45 + i / 4) % 1; m.visible = !!run; m.position.set(0, 0, Lz - .02 - u * (Lz - .3)); m.material.opacity = Math.min(1, Math.sin(u * PI) * 1.6); });
         words.forEach(wd => {
           const a3 = AXV[wd.ax], L = rods[wd.ax].rod.scale.y;
           // read left to right (or bottom to top on a near-vertical axis): flip the word along its line when the axis points the other way on screen
