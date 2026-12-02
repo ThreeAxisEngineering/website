@@ -1,0 +1,25 @@
+# The three areas a project can be tagged with (areas: [mech] in a project file).
+# "aspects" are suggestions for the aspects: list in each project; any other word works too.
+- key: mech
+  short: Mech
+  name: Mechanical
+  axis: X
+  colour: rose
+  intro: Mechanisms, CAD and 3D printed parts that have to survive real loads.
+  aspects: [CAD, 3D printing, Mechanisms, Drivetrains, Engines, Machining]
+
+- key: aero
+  short: Aero
+  name: Aero
+  axis: Y
+  colour: blue
+  intro: Aerofoils, props and thrust. Things that fly, measured properly.
+  aspects: [Aerofoils, Propellers, Drones, Rockets, Structures, Wind tunnel]
+
+- key: eee
+  short: EEE
+  name: Electrical
+  axis: Z
+  colour: sage
+  intro: Analog filters, power electronics and ESP32 builds, checked on the scope.
+  aspects: [Analog, Power electronics, Microcontrollers, PCB design, Test and measurement]

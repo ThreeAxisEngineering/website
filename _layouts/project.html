@@ -1,0 +1,19 @@
+---
+layout: default
+---
+{% assign d0 = site.data.areas | where: "key", page.areas[0] | first %}
+<article class="doc pad" style="--c:var(--{{ d0.colour | default: 'slate' }})">
+  <a class="back mono" href="/projects/">← All projects</a>
+  <h1 class="wide">{{ page.title }}</h1>
+  {% if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif %}
+  <dl class="tblock mono">
+    <div><dt>Area</dt><dd>{% for k in page.areas %}{% assign d = site.data.areas | where: "key", k | first %}<a href="/projects/?a={{ d.key }}"><i class="dot" style="background:var(--{{ d.colour }})"></i>{{ d.short }}</a> {% endfor %}</dd></div>
+    <div><dt>Status</dt><dd>{{ page.status | default: "In progress" }}</dd></div>
+    <div><dt>Date</dt><dd>{{ page.date | date: "%-d %b %Y" }}</dd></div>
+    {% if page.aspects %}<div><dt>Aspects</dt><dd>{{ page.aspects | join: ", " }}</dd></div>{% endif %}
+    {% if page.module %}<div><dt>Applies</dt><dd>{{ page.module }}</dd></div>{% endif %}
+  </dl>
+  {% if page.cover %}<img class="cover" src="{{ page.cover }}" alt="{{ page.cover_alt | default: page.title }}">{% endif %}
+  {% if page.youtube %}{% assign yid = page.youtube | split: "v=" | last | split: "/" | last | split: "&" | first | split: "?" | first %}<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{{ yid }}" title="{{ page.title }} video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>{% endif %}
+  <div class="prose">{{ content }}</div>
+</article>

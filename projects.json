@@ -1,0 +1,6 @@
+---
+layout: null
+---
+{% assign list = site.projects | sort: "date" | reverse %}[{% for p in list %}{% assign d = site.data.areas | where: "key", p.areas[0] | first %}
+  {"title": {{ p.title | jsonify }}, "axis": {{ d.name | jsonify }}, "status": {{ p.status | default: "In progress" | jsonify }}, "module": {{ p.aspects | join: ", " | default: p.module | jsonify }}, "date": {{ p.date | date: "%b %Y" | jsonify }}, "link": {{ p.url | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}
+]

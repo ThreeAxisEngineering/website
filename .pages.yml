@@ -1,0 +1,102 @@
+# Admin editor for Pages CMS (https://pagescms.org): sign in with GitHub, pick this repository,
+# and posts and projects become forms with a photo uploader. Saving commits to GitHub and the site updates.
+media:
+  input: assets/uploads
+  output: /assets/uploads
+
+content:
+  - name: posts
+    label: Blog posts
+    type: collection
+    path: _posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, author, date]
+      primary: title
+      sort: [date]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: author
+        label: Written by
+        type: string
+        default: Henry Benn
+      - name: summary
+        label: One-line summary (shown on the timeline)
+        type: string
+      - name: cover
+        label: Main photo
+        type: image
+      - name: links
+        label: Links
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Text
+            type: string
+          - name: url
+            label: Address
+            type: string
+      - name: body
+        label: Post
+        type: rich-text
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: _projects
+    filename: "{primary}.md"
+    view:
+      fields: [title, status, date]
+      primary: title
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: areas
+        label: Area
+        type: select
+        required: true
+        options:
+          multiple: true
+          values:
+            - { value: mech, label: Mech }
+            - { value: aero, label: Aero }
+            - { value: eee, label: EEE }
+      - name: aspects
+        label: Aspects (e.g. CAD, 3D printing, Drones, PCB design)
+        type: string
+        list: true
+      - name: status
+        label: Status
+        type: select
+        default: In progress
+        options:
+          values: [Planned, In progress, Done]
+      - name: date
+        label: Date
+        type: date
+        required: true
+      - name: summary
+        label: One-line summary
+        type: string
+      - name: cover
+        label: Cover photo
+        type: image
+      - name: youtube
+        label: YouTube video link
+        type: string
+      - name: body
+        label: Write-up
+        type: rich-text

@@ -1,7 +1,11 @@
+---
+layout: null
+---
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://threeaxisengineering.com/</loc>
-    <lastmod>2026-12-01</lastmod>
-  </url>
+  <url><loc>{{ site.url }}/</loc><lastmod>{{ site.time | date: "%Y-%m-%d" }}</lastmod></url>
+  {% for pg in site.pages %}{% if pg.layout == "default" or pg.layout == "discipline" %}<url><loc>{{ site.url }}{{ pg.url }}</loc></url>
+  {% endif %}{% endfor %}{% for p in site.projects %}<url><loc>{{ site.url }}{{ p.url }}</loc><lastmod>{{ p.date | date: "%Y-%m-%d" }}</lastmod></url>
+  {% endfor %}{% for p in site.posts %}<url><loc>{{ site.url }}{{ p.url }}</loc><lastmod>{{ p.date | date: "%Y-%m-%d" }}</lastmod></url>
+  {% endfor %}
 </urlset>

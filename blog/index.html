@@ -1,0 +1,13 @@
+---
+layout: default
+title: Blog
+description: "Workshop updates from Three Axis Engineering: new kit, work in progress and what we learned this week."
+---
+<section class="dhero pad">
+  <div class="label mono"><span>Workshop updates</span><a href="/feed.xml">RSS</a></div>
+  <h1 class="wide fit">Blog</h1>
+  <p class="lede">New kit, work in progress and what we learned along the way.</p>
+</section>
+<section class="posts pad">
+  {% for p in site.posts %}{% include post-card.html p=p %}{% else %}<p class="empty rv">No posts yet. The first update goes here.</p>{% endfor %}
+</section>

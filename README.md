@@ -1,10 +1,17 @@
 # Three Axis Engineering website
 
-Plain HTML/CSS/JS. No build step, nothing to install.
+Plain HTML/CSS/JS. GitHub Pages builds the extra pages (projects and blog) with Jekyll automatically, so there's still nothing to install.
 
 ## Files
 - `index.html` – the page itself: layout, 3D model, bio and workshop list. It loads Three.js (the 3D library) from a free CDN, so there's nothing to install.
-- `projects.js` – **the file you normally edit**: brand name, the two giant hero words, your name, links, form address and the workshop log.
+- `projects.js` – brand name, the two giant hero words, your name, links and form address.
+- `_projects/` – one Markdown file per project. Each gets its own page and appears on the home page log and the Projects page, tagged by area (Mech / Aero / EEE) and aspects.
+- `_posts/` – one Markdown file per blog post. The newest show on the home page timeline.
+- `_templates/` – copy-and-fill starting points for a project and a post.
+- `_data/areas.yml` – the three areas, their colours and one-line descriptions.
+- `.pages.yml` – settings for the admin editor (section 3c).
+- `assets/uploads/` – photos for posts and projects.
+- `_layouts/`, `_includes/`, `assets/css/site.css`, `assets/js/site.js` – the look of the inner pages.
 
 ## 1. Put the site online with GitHub Pages (free)
 Your GitHub account is **ThreeAxisEngineering**, so the site's free address is `https://threeaxisengineering.github.io`.
@@ -23,8 +30,22 @@ GitHub Pages can't receive form messages by itself, so the form uses Formspree (
 3. Paste it into `projects.js`: `formEndpoint: "https://formspree.io/f/abcdwxyz",` and commit.
 4. Send yourself a test suggestion from the live site. The first one asks you to confirm by email.
 
-## 3. Add a project to the workshop log
-In `projects.js`, copy the example block from the comment into the `[ ]` list and fill it in. `axis` sets the colour and letter: Mechanical = X (red), Aero = Y (blue), Electrical = Z (green). The counter and numbering update automatically.
+## 3. Add a project
+1. Copy `_templates/project.md` into `_projects/` with a new name, e.g. `sallen-key-filter.md` (GitHub: **Add file → Create new file**, paste).
+2. Fill in the top: title, `areas: [eee]` (one or more of mech, aero, eee), `aspects: [Analog, PCB design]` (any words; they become filter buttons), status, date, summary. Write it up underneath in Markdown.
+3. Commit. A minute later it has its own page at `/projects/sallen-key-filter/`, shows on the Projects page and in the home page log.
+
+## 3b. Write a blog post
+1. Copy `_templates/post.md` into `_posts/` named with the date first: `2026-12-02-new-3d-printer.md`.
+2. Fill in title, author, summary, an optional cover photo and links, then write the post.
+3. Upload photos to `assets/uploads/`. Commit. It appears at the top of the home page timeline and on `/blog/`.
+
+## 3c. Admin editor (no files to edit)
+[Pages CMS](https://pagescms.org) gives you forms for posts and projects, with a photo uploader. It's free and uses your GitHub login.
+1. Go to **app.pagescms.org**, sign in with GitHub (the ThreeAxisEngineering account) and allow access to the `website` repository.
+2. Open the repository. You'll see **Blog posts** and **Projects** (set up by `.pages.yml`).
+3. Click **Add an entry**, fill in the form, drop in photos, **Save**. Saving commits to GitHub and the site updates about a minute later.
+4. To let a teammate post: add them as a collaborator on the repository (GitHub → Settings → Collaborators). They then sign in to Pages CMS with their own GitHub account, so each post records who wrote it.
 
 ## 4. Use your own domain: threeaxisengineering.com
 **Buying it.** A .com costs about £8–10 a year. Use a registrar that charges a flat renewal price and gives free WHOIS privacy:

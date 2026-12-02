@@ -12,16 +12,7 @@ window.SITE = {
   formEndpoint: ""
 };
 
-// Workshop log: newest first. Leave empty [] until the first build is ready.
-// To add one, paste a block like this between the [ ] brackets:
-//
-//  {
-//    title: "Sallen-Key low-pass filter",
-//    axis: "Electrical",                 // "Mechanical" | "Aero" | "Electrical"
-//    status: "In progress",              // "Planned" | "In progress" | "Done"
-//    module: "Analogue Electronics",     // optional: the course topic it puts into practice
-//    date: "Jan 2027",
-//    link: ""                            // optional: video or write-up URL
-//  },
-window.PROJECTS = [
-];
+// Projects and blog posts now live in their own files, so each gets its own page:
+//   projects:   _projects/<name>.md   (copy _templates/project.md)
+//   blog posts: _posts/YYYY-MM-DD-<name>.md   (copy _templates/post.md)
+// The home page project log, the Projects page and the MECH / AERO / EEE pages all list them automatically.
