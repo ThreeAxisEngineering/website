@@ -55,7 +55,7 @@
 .mini{position:absolute;left:50%;top:52%;z-index:1;color:#DCD6CC;opacity:0;pointer-events:none;text-align:center;will-change:transform,opacity;--x:-50%}
 .mini .t{display:block;font-size:min(11vw,24vh);line-height:.86;white-space:nowrap}
 .mini .e{display:block;width:max-content;font:600 min(2.4vw,5vh)/1 var(--wide);text-transform:uppercase;margin-top:.45em;white-space:nowrap}
-@media(max-width:720px){.mini .t{font-size:16vw;line-height:.9}.mini .t span{display:block}.mini .e{font-size:3.6vw}} /* after the build: the title returns huge and faded, behind the model */
+@media(max-width:720px){.mini{display:none}} /* phones keep the real title on screen, so no faded copy */
 .manifest{padding-block:clamp(72px,12vw,180px)}
 .manifest #mf{font:500 clamp(26px,3vw,46px)/1.14 var(--wide);font-stretch:100%;letter-spacing:-.025em;margin:0;max-width:20em}
 .duo{display:grid;gap:clamp(40px,6vw,96px)}
@@ -1079,7 +1079,7 @@ input::placeholder,textarea::placeholder{color:#a9a49b}
     const t = (now - t0) / 1000, r = hero.getBoundingClientRect();
     const p = clamp(-r.top / (r.height - stage.clientHeight));
     if (r.bottom > 0) {
-      const q = clamp(p / .62), f = clamp((p - .3) / .32), fe = f * f * (3 - 2 * f);
+      const q = clamp(p / .62), f = clamp((p - .3) / .32), fe = innerWidth <= 720 ? 0 : f * f * (3 - 2 * f); // phones: THREE and AXIS stay put and the model builds between them
       if (three) three(p, t, fe);
       wa.style.transform = `translateY(${-fe * 160}px)`; wb.style.transform = `translateY(${fe * 160}px)`;
       wa.style.opacity = wb.style.opacity = 1 - fe;
